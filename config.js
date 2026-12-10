@@ -1,0 +1,1 @@
+window.VB_CONFIG={"url":"https://ueifugnxwelvsvzhscco.supabase.co","anonKey":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlaWZ1Z254d2VsdnN2emhzY2NvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4OTA4NzAsImV4cCI6MjExMjQ2Njg3MH0.XzMBvVzOy3o644f-Z5ok0ZgoKoQFqNEmxGPs0ytpbZE"};
