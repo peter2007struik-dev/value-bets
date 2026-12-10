@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value bets van vandaag</title>
+<meta name="description" content="Value bets in het voetbal: eerlijke kansen zonder bookmakermarge, per competitie, met een eigen logboek per account."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nuchter, zakelijk, als een wedkantoor-coupon met cijfers voorop
+   IDEA: het betformulier / odds-bord: rijen wedstrijden, kolommen odds
+   PICTURE: het bord zelf: per competitie gesorteerde wedstrijdrijen met EV-badge
+   COLOUR and TYPE: grasgroen veld, papierwit, oranje voor risico; Barlow Condensed cijfers + Inter
+   LAYOUT: groene kopband met kerncijfers, tabs, dan het bord over volle breedte */
+:root{color-scheme:light;--bg:light-dark(#f3f1e8,#0e1411);--card:light-dark(#fffdf6,#161f1a);--ink:light-dark(#13201a,#e8eee9);--mut:light-dark(#5a665e,#97a59c);--line:light-dark(#dcd8c6,#28352d);--pitch:light-dark(#0f5a37,#0b2b1c);--val:light-dark(#0a8547,#43d98a);--risk:light-dark(#cf4a12,#ff8c4f);--bad:light-dark(#8f3a3a,#e39191);--soft:light-dark(#e7f2ea,#14291d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+:focus-visible{outline:3px solid var(--val);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--pitch);color:#f2f7f3}
+.top h1{font:700 clamp(34px,5vw,52px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+.top .sub{margin:6px 0 0;color:#cfe3d6}
+.pill{display:inline-block;margin-top:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);font-size:14px}
+.pill.demo{background:#ff8c4f;color:#1b1208}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.stat{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}
+.stat b{display:block;font:600 clamp(30px,4vw,42px)/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:14px;color:#cfe3d6}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}
+.tabs button{border:0;border-radius:8px 8px 0 0;padding:10px 16px;min-height:44px;background:rgba(255,255,255,.1);color:#e6f1ea;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+</style>
+<header class="top band" style="padding-bottom:0">
+ <div class="wrap">
+  <h1 id="title">Value bets van vandaag</h1>
+  <p class="sub" id="date"></p>
+  <span class="pill" id="status"></span>
+  <div class="stats" id="stats"></div>
+  <nav class="tabs" role="tablist" id="tabs">
+   <button role="tab" data-tab="matches" aria-selected="true">Wedstrijden</button>
+   <button role="tab" data-tab="budget" aria-selected="false">Budgetplanner</button>
+   <button role="tab" data-tab="boost" aria-selected="false">Boost-check</button>
+   <button role="tab" data-tab="log" aria-selected="false">Logboek</button>
+   <button role="tab" data-tab="data" aria-selected="false">Instellingen</button>
+   <button role="tab" data-tab="account" aria-selected="false" id="tab_acc">Inloggen</button>
+  </nav>
+ </div>
+</header>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lg{margin:0 0 30px}
+.lg h2{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.lg h2 small{font:400 15px Inter,sans-serif;color:var(--mut)}
+.board{margin-top:10px;border-top:2px solid var(--ink)}
+.m{display:grid;grid-template-columns:64px minmax(0,1.3fr) minmax(0,1.4fr) 96px;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;cursor:pointer;min-height:56px}
+.m:hover{background:var(--soft)}
+.m .t{color:var(--mut)}.m .teams{font-weight:600}
+.m .pick{font-size:15px;color:var(--mut)}.m .pick b{color:var(--ink);font-weight:500}
+.ev{justify-self:end;font:600 20px "Barlow Condensed",sans-serif;padding:2px 10px;border-radius:6px;white-space:nowrap}
+.ev.p{background:var(--val);color:var(--bg)}.ev.z{background:var(--line)}.ev.n{color:var(--bad)}
+.det{padding:6px 4px 20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.det h3{margin:8px 0 6px;font:600 20px "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;border-bottom:1px solid var(--line);padding:6px 6px}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right}
+.v{font-size:13px;padding:2px 8px;border-radius:99px;white-space:nowrap;display:inline-block}
+.v-strong{background:var(--val);color:var(--bg)}.v-ok{background:var(--soft);color:var(--val);font-weight:600}.v-mid{background:var(--line)}.v-no{color:var(--bad)}
+.note{font-size:14px;color:var(--mut)}
+.empty{padding:40px 0;color:var(--mut)}
+@media(max-width:640px){.m{grid-template-columns:50px minmax(0,1fr) 78px}.m .pick{grid-column:2/3;grid-row:2}}
+</style>
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form h2,.panel h2{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:0;color:var(--ink)}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.big div{border-top:3px solid var(--ink);padding-top:6px}
+.big b{display:block;font:600 clamp(32px,5vw,48px)/1 "Barlow Condensed",sans-serif}
+.big .g{border-color:var(--val)}.big .g b{color:var(--val)}.big .o{border-color:var(--risk)}.big .o b{color:var(--risk)}
+.big span{font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 8px;font:600 22px "Barlow Condensed",sans-serif}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.x{border:0;background:none;cursor:pointer;color:var(--mut);min-width:36px;min-height:36px}
+.warn{background:light-dark(#fff1e8,#2b1a10);border-left:3px solid var(--risk);padding:10px 12px;border-radius:6px;font-size:15px}
+.links{display:grid;gap:6px;font-size:15px}.links a{color:var(--val);word-break:break-all}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
+.books{display:flex;flex-wrap:wrap;gap:8px 18px}.books label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px}
+.books input{min-height:auto}
+footer{color:var(--mut);font-size:14px}
+.lb{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer;font-size:14px;white-space:nowrap}
+.lb:hover{border-color:var(--val);color:var(--val)}
+.log-st{min-height:36px;padding:4px 8px;font-size:14px}
+.won{color:var(--val);font-weight:600}.lost{color:var(--bad)}
+.verdict{font-size:17px;margin:0 0 18px;max-width:70ch}
+.loads{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:24px}
+.loads-h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}.loads-h h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.ld{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:52px;cursor:pointer}
+.ld span{font-weight:600}.ld small{font-size:13px;color:var(--val)}.ld.done small{color:var(--mut)}
+.ld:hover:not(:disabled){border-color:var(--val)}.ld:disabled{cursor:wait;opacity:.6}
+.my{width:78px;min-height:36px;padding:4px 8px;text-align:right;font-size:16px}
+.scroll{overflow-x:auto}
+.det1{padding:6px 4px 20px;border-bottom:1px solid var(--line)}
+details.mkt{border-bottom:1px solid var(--line)}details.mkt summary{cursor:pointer;padding:12px 2px;font-size:17px;list-style-position:inside}
+details.mkt summary b{font:600 20px "Barlow Condensed",sans-serif}
+.picks td{vertical-align:middle}.chip.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:18px}.bar .chips{margin:0}
+.star{color:var(--val);letter-spacing:1px;font-size:15px;margin-left:6px;white-space:nowrap}
+#chat{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);z-index:50;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.25)}
+#chat[hidden]{display:none}
+.ch-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ch-h h2{margin:0;font:600 22px "Barlow Condensed",sans-serif}
+.ch-bet{padding:12px 18px;border-bottom:1px solid var(--line);background:var(--soft);font-size:15px;line-height:1.45}
+.ch-log{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;border-radius:10px;max-width:92%;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--pitch);color:#fff}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.ch-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ch-f textarea{width:100%;min-height:64px;resize:vertical;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ch-f .btn{flex-shrink:0}
+.fm{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:4px;font:600 12px sans-serif;color:#fff;margin-right:2px}.fm.W{background:var(--val)}.fm.D{background:var(--mut)}.fm.L{background:var(--bad)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 24px;padding:14px 16px;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.info h4{margin:0 0 6px;font:600 17px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.info ul{margin:0;padding-left:18px}.info li{margin:2px 0}
+.sug{display:flex;flex-wrap:wrap;gap:6px}
+.acc{max-width:440px}.acc .row{display:flex;flex-wrap:wrap;gap:8px}
+.who{font-size:14px;color:#cfe3d6;margin-left:10px}
+</style>
+<main class="band"><div class="wrap" id="main"></div></main>
+<footer class="band" style="padding-top:0"><div class="wrap">Value betekent een positieve verwachting op lange termijn, geen zekerheid voor vandaag. Je kunt ook met value-bets lange tijd verliezen. Zet alleen in wat je kunt missen en stel een stortingslimiet in bij je bookmaker. 18+.</div></footer>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const LEAGUES=[['soccer_epl','Premier League'],['soccer_netherlands_eredivisie','Eredivisie'],['soccer_italy_serie_a','Serie A'],['soccer_spain_la_liga','La Liga'],['soccer_france_ligue_one','Ligue 1'],['soccer_portugal_primeira_liga','Liga Portugal'],['soccer_uefa_champs_league','Champions League'],['soccer_uefa_europa_league','Europa League'],['soccer_uefa_europa_conference_league','Conference League']];
+const LNAME=Object.fromEntries(LEAGUES);
+const SHARP='pinnacle';
+const NOBET=new Set(['pinnacle','betfair_ex_eu','betfair_ex_uk','betfair_ex_au','matchbook','smarkets']);
+const MK={player_shots_on_target:'schoten op doel',player_shots:'schoten',player_goal_scorer_anytime:'scoort',player_assists:'assist',player_to_receive_card:'kaart',alternate_totals:'goals (alt.)'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const pct=(x,d=1)=>(x*100).toFixed(d).replace('.',',')+'%';
+const odd=x=>x.toFixed(2).replace('.',',');
+const eur=x=>'€'+x.toFixed(2).replace('.',',');
+const hm=d=>d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+
+const S={events:[],at:null,books:ls.get('vb_books',null),minEv:ls.get('vb_minev',2),today:ls.get('vb_today',true),plan:ls.get('vb_plan',{budget:50,target:250,profile:'bal',combi:20}),tab:'matches',league:'all',open:null,boost:[],
+ bets:null,draft:null,user:null,admin:false,loads:{},remaining:null,loading:null,loadMsg:'',settleMsg:'',authMsg:'',ready:false,err:'',extra:{},my:{},view:'matches',msort:'slim',vsort:'slim',filt:'all',dsort:'market',mkSel:new Set(['main']),info:{},aiMap:ls.get('vb_aimap',{n:0,c:{}}),notes:[],shMk:{},shP:{},aiMk:Object.fromEntries(Object.entries(ls.get('vb_aimk',{})).filter(([k,v])=>v&&v.t>Date.now()-2*864e5)),aiP:Object.fromEntries(Object.entries(ls.get('vb_aip',{})).filter(([k,v])=>v&&v.t>Date.now()-3*864e5)),aiMsg:{},mkBusy:false,mkMsg:'',maxOdds:ls.get('vb_maxodds',4),showGok:false,chat:{pid:null,msgs:[],busy:false,err:'',draft:''}};
+let sample=false,A=null;
+const CFG=window.VB_CONFIG||{};
+const sb=window.supabase&&CFG.url?window.supabase.createClient(CFG.url,CFG.anonKey):null;
+
+// ---------- data uit Supabase
+async function loadOdds(){
+ if(!sb){S.err='De site is nog niet gekoppeld aan de database (config.js ontbreekt).';S.ready=true;return}
+ const since=new Date(Date.now()-3*36e5).toISOString();
+ const [ev,ld,st,mx]=await Promise.all([
+  sb.from('events').select('data,updated_at').gte('commence_time',since).order('commence_time'),
+  sb.from('league_loads').select('sport_key,loaded_at,matches'),
+  sb.from('api_status').select('remaining,updated_at').maybeSingle(),
+  sb.from('event_markets').select('id,grp,data,loaded_at').gte('commence_time',since)]);
+ if(ev.error){S.err='Odds laden mislukt: '+ev.error.message;S.ready=true;return}
+ const extra={};for(const r of (mx.data||[]))(extra[r.id]||(extra[r.id]=[])).push(r);
+ S.err='';S.extra={};
+ S.events=ev.data.map(r=>{
+  const e=r.data,xs=(extra[e.id]||[]).sort((a,b)=>a.loaded_at<b.loaded_at?-1:1);if(!xs.length)return e;
+  const books={};for(const b of e.bookmakers||[])books[b.key]={key:b.key,title:b.title,markets:[...(b.markets||[])]};
+  for(const x of xs)for(const b of ((x.data&&x.data.bookmakers)||[])){const t=books[b.key]||(books[b.key]={key:b.key,title:b.title,markets:[]});
+   for(const m of b.markets||[]){const i=t.markets.findIndex(y=>y.key===m.key);if(i>=0)t.markets[i]=m;else t.markets.push(m)}}
+  S.extra[e.id]={at:Math.max(...xs.map(x=>new Date(x.loaded_at).getTime())),groups:[...new Set(xs.flatMap(x=>x.grp.split(',')))]};
+  return Object.assign({},e,{bookmakers:Object.values(books)});
+ });
+ S.loads=Object.fromEntries((ld.data||[]).map(r=>[r.sport_key,new Date(r.loaded_at).getTime()]));
+ const last=Math.max(0,...Object.values(S.loads));S.at=last||null;
+ S.remaining=st.data?st.data.remaining:null;S.ready=true;
+ await loadNotes();
+}
+const fromRow=b=>({id:b.id,placed:b.placed_at,match:b.match,label:b.label,book:b.book,price:+b.price,stake:+b.stake,p:b.p==null?null:+b.p,
+ eid:b.event_id,sport_key:b.sport_key,commence_time:b.commence_time,mkey:b.mkey,outcome:b.outcome,point:b.point,status:b.status,score:b.score,settled:b.settled});
+async function loadBets(){
+ if(!sb||!S.user){S.bets=null;return}
+ const {data,error}=await sb.from('bets').select('*').order('placed_at',{ascending:false});
+ if(error)throw new Error(error.message);
+ S.bets=data.map(fromRow);
+}
+async function betsApi(req){
+ let res;
+ if(req.op==='add'){const b=req.bet;
+  res=await sb.from('bets').insert({match:b.match,label:b.label,book:b.book||null,price:b.price,stake:b.stake,p:b.p,event_id:b.eid||null,sport_key:b.sport_key||null,
+   commence_time:b.commence_time||null,mkey:b.mkey||null,outcome:b.outcome||null,point:b.point??null})}
+ else if(req.op==='update')res=await sb.from('bets').update({status:req.patch.status,settled:req.patch.status==='open'?null:'hand'}).eq('id',req.id);
+ else if(req.op==='delete')res=await sb.from('bets').delete().eq('id',req.id);
+ if(res.error)throw new Error(res.error.message);
+ await loadBets();
+}
+async function onUser(u){
+ S.user=u||null;S.admin=false;S.bets=null;
+ if(S.user){const {data}=await sb.from('admins').select('user_id').eq('user_id',S.user.id).maybeSingle();S.admin=!!data;
+  try{await loadBets()}catch(e){S.err='Logboek laden mislukt: '+e.message}}
+ render();
+}
+const rpcErr=e=>e&&e.message?e.message.replace(/^.*?: /,''):'onbekende fout';
+
+function makeSample(){
+ let seed=11;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const BK=[['pinnacle','Pinnacle'],['unibet_eu','Unibet'],['williamhill','William Hill'],['betclic','Betclic'],['sport888','888sport']];
+ const d=new Date();
+ const M=[
+  ['soccer_uefa_europa_league','Feyenoord','AS Roma',21,0,.38,.27,.35,.56,.57,[['Speler A (Feyenoord)',.56],['Speler B (Roma)',.47]]],
+  ['soccer_uefa_europa_league','FC Porto','Olympique Lyon',18,45,.47,.26,.27,.52,.50,[['Speler C (Porto)',.52]]],
+  ['soccer_uefa_europa_league','AZ','Real Betis',18,45,.36,.27,.37,.58,.58,null],
+  ['soccer_uefa_europa_league','Aston Villa','Braga',21,0,.62,.21,.17,.61,.53,null],
+  ['soccer_uefa_europa_conference_league','FC Twente','Fiorentina',21,0,.30,.27,.43,.55,.56,[['Speler D (Fiorentina)',.5]]],
+  ['soccer_uefa_europa_conference_league','Rayo Vallecano','Shamrock Rovers',21,0,.70,.18,.12,.60,.45,null],
+  ['soccer_uefa_europa_conference_league','Strasbourg','Legia Warszawa',18,45,.58,.23,.19,.57,.52,null],
+  ['soccer_netherlands_eredivisie','PSV','Go Ahead Eagles',20,0,.74,.15,.11,.70,.55,[['Speler E (PSV)',.62]]]
+ ];
+ return M.map((m,i)=>{
+  const [sk,h,a,hh,mm,ph,pd,pa,po,pb,props]=m;
+  const st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm);
+  const mk=bk=>{const sh=bk===SHARP;const pr=p=>Math.round(100/(p*(sh?1.025:1.06))*(sh?1:.94+r()**4*.17))/100;
+   const ms=[{key:'h2h',outcomes:[{name:h,price:pr(ph)},{name:'Draw',price:pr(pd)},{name:a,price:pr(pa)}]},
+    {key:'totals',outcomes:[{name:'Over',point:2.5,price:pr(po)},{name:'Under',point:2.5,price:pr(1-po)}]},
+    {key:'btts',outcomes:[{name:'Yes',price:pr(pb)},{name:'No',price:pr(1-pb)}]}];
+   if(props&&(sh||bk==='unibet_eu'||bk==='williamhill'))ms.push({key:'player_shots_on_target',outcomes:props.flatMap(([n,p])=>[{name:'Over',description:n,point:.5,price:pr(p)},{name:'Under',description:n,point:.5,price:pr(1-p)}])});
+   return ms};
+  return {id:'demo'+i,sport_key:sk,commence_time:st.toISOString(),home_team:h,away_team:a,bookmakers:BK.map(([k,t])=>({key:k,title:t,markets:mk(k)}))};
+ });
+}
+
+const norm=(o,T=1)=>{const inv=o.map(x=>1/x);const s=inv.reduce((a,b)=>a+b,0);return inv.map(x=>x/s*T)};
+const allowed=bk=>!NOBET.has(bk)&&(!S.books||S.books.includes(bk));
+const BASE=k=>k.replace(/^alternate_/,'');
+const isDC=k=>/^double_chance/.test(k);
+const UNIT=k=>/corners/.test(k)?'corners':/cards/.test(k)?'kaarten':'goals';
+const fp=x=>String(x).replace('.',',');
+const code=(n,H)=>n===H?'1':n==='Draw'?'X':'2';
+function label(ev,g,o){
+ const k=g.mkey,H=ev.home_team,n=o.name;
+ if(/^h2h/.test(k))return n==='Draw'?'X · gelijkspel':code(n,H)+' · '+n+' wint';
+ if(isDC(k)){const [a,b]=n.split(' or ');const c=[code(a,H),code(b,H)].sort((x,y)=>'1X2'.indexOf(x)-'1X2'.indexOf(y)).join('');return c+' · '+a.replace('Draw','gelijk')+' of '+b.replace('Draw','gelijk')}
+ if(/^draw_no_bet/.test(k))return n+' wint (inzet terug bij gelijk)';
+ if(/^btts/.test(k))return 'Beide teams scoren: '+(n==='Yes'?'ja':'nee');
+ if(/^team_totals/.test(k))return g.desc+' '+(n==='Over'?'over ':'under ')+fp(o.point)+' '+UNIT(k);
+ if(/^totals/.test(k))return (n==='Over'?'Over ':'Under ')+fp(o.point)+' '+UNIT(k);
+ if(/^spreads/.test(k))return n+' '+(o.point>0?'+':'')+fp(o.point)+(UNIT(k)==='goals'?'':' '+UNIT(k));
+ if(/^correct_score/.test(k)){const pr=n.split('|').map(x=>{const i=x.lastIndexOf(':');return [x.slice(0,i),x.slice(i+1)]});const h=pr.find(x=>x[0]===H)||pr[0],a=pr.find(x=>x!==h)||pr[1];return 'Eindstand '+h[1]+'-'+a[1]}
+ if(k==='halftime_fulltime'){const [a,b]=n.split('/');return 'Rust '+code(a,H)+' · einde '+code(b,H)}
+ if(/^odd_even/.test(k))return (n==='Odd'?'Oneven':'Even')+' aantal goals';
+ return (g.desc?g.desc+' · ':'')+(MK[k]||k.replace(/_/g,' '))+' · '+n+(o.point!=null?' '+fp(o.point):'');
+}
+// Slim-score: verwachte log-groei van je bankroll bij een Kelly-inzet. Weegt EV tegen de kans dat de bet uitkomt,
+// zodat 2,00 met +6% hoger scoort dan 10,00 met +15%.
+const growth=(p,o)=>{if(!(o>1))return 0;const f=(p*o-1)/(o-1);if(f<=0)return 0;return p*Math.log(1+f*(o-1))+(1-p)*Math.log(1-f)};
+const stars=g=>g>=.004?3:g>=.0015?2:g>0?1:0;
+const SIDE=(n,ev)=>n===ev.home_team||n==='Over'||n==='Yes'||n==='Odd'?0:n==='Draw'?1:2;
+// Spelersbets: Pinnacle biedt ze niet aan, dus schatten we de eerlijke kans uit veel bookmakers samen.
+const med=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const MINB=3;
+function plLabel(e){
+ const P=e.player,n=e.point,c=n!=null?Math.ceil(n):1,over=e.name!=='Under'&&e.name!=='No';
+ switch(e.mkey){
+  case 'player_goal_scorer_anytime':return P+(over?' scoort':' scoort niet');
+  case 'player_first_goal_scorer':return P+' scoort als eerste';
+  case 'player_last_goal_scorer':return P+' scoort als laatste';
+  case 'player_to_score_or_assist':return P+' scoort of geeft een assist';
+  case 'player_goals':return P+(over?' scoort '+c+'+ keer':' scoort minder dan '+c+' keer');
+  case 'player_shots_on_target':return P+(over?' '+c+'+ schoten op doel':' minder dan '+c+' schoten op doel');
+  case 'player_shots':return P+(over?' '+c+'+ schoten':' minder dan '+c+' schoten');
+  case 'player_assists':return P+(over?(c>1?' '+c+'+ assists':' geeft een assist'):' geeft geen assist');
+  case 'player_to_receive_card':return P+' krijgt een kaart';
+  case 'player_to_receive_red_card':return P+' krijgt rood';
+  default:return P+' · '+e.mkey.replace(/^player_/,'').replace(/_/g,' ')+' · '+e.name+(n!=null?' '+fp(n):'');
+ }
+}
+function playerPicks(ev,st,pl,picks){
+ const all=Object.values(pl),gm=goalModel(ev.id,false,picks,ev);
+ const fairOf=new Map();
+ // Op elk moment scoren: kansen omzetten naar "doelpuntsnelheid" en die per wedstrijd laten optellen tot het verwachte aantal goals.
+ // Spelers met minder dan 3 bookmakers krijgen een schatting (est): getoond, maar nooit als value-bet geteld.
+ const nb=e=>Object.keys(e.books).length;
+ const any=all.filter(e=>e.mkey==='player_goal_scorer_anytime'&&e.name==='Yes'&&nb(e)>=1);
+ if(any.length){const rate=e=>-Math.log(1-Math.min(.95,med(Object.values(e.books).map(x=>1/x))));
+  const R=any.reduce((a,e)=>a+rate(e),0),tgt=gm?.97*(gm.lh+gm.la):null,k=tgt&&R>tgt?tgt/R:1/1.12;
+  for(const e of any)fairOf.set(e,{p:1-Math.exp(-k*rate(e)),how:gm&&R>tgt?'model':'marge',est:nb(e)<MINB})}
+ // Eerste doelpuntenmaker: per bookmaker is dit één markt die optelt tot 100%, dus die marge kun je er precies uithalen.
+ const first=all.filter(e=>e.mkey==='player_first_goal_scorer');
+ if(first.length){const bks=new Set(first.flatMap(e=>Object.keys(e.books)));const norm1={};
+  for(const bk of bks){const es=first.filter(e=>e.books[bk]);if(es.length<8)continue;const S1=es.reduce((a,e)=>a+1/e.books[bk],0);for(const e of es)(norm1[e.player+'|'+e.name]||(norm1[e.player+'|'+e.name]=[])).push(1/e.books[bk]/S1)}
+  for(const e of first){const v=norm1[e.player+'|'+e.name];if(v&&e.name==='Yes')fairOf.set(e,{p:med(v),how:'markt',est:v.length<MINB})}}
+ // Overige: over/under per speler. Met beide kanten bij een bookmaker halen we de marge eruit, anders een gemiddelde marge van 8%.
+ for(const e of all){if(fairOf.has(e)||/goal_scorer|first_goal/.test(e.mkey))continue;if(e.name==='Under'||e.name==='No')continue;
+  const other=all.find(x=>x!==e&&x.mkey===e.mkey&&x.player===e.player&&x.point===e.point&&(x.name==='Under'||x.name==='No'));
+  const pairs=other?Object.keys(e.books).filter(bk=>other.books[bk]).map(bk=>(1/e.books[bk])/(1/e.books[bk]+1/other.books[bk])):[];
+  if(pairs.length)fairOf.set(e,{p:med(pairs),how:'markt',est:pairs.length<2});
+  else if(nb(e))fairOf.set(e,{p:Math.min(.97,med(Object.values(e.books).map(x=>1/x))/1.08),how:'marge',est:nb(e)<MINB});}
+ for(const [e,f] of fairOf){const p=f.p;if(!(p>0&&p<1))continue;
+  let best=0,bb=null;for(const bk in e.books){if(!allowed(bk))continue;if(e.books[bk]>best){best=e.books[bk];bb=bk}}
+  picks.push({id:ev.id+'|'+e.mkey+'|'+e.player+'|'+e.name+'|'+(e.point??''),eid:ev.id,match:ev.home_team+' – '+ev.away_team,lg:ev.sport_key,st,mkey:e.mkey,label:plLabel(e),
+   price:bb?best:null,book:bb,p,ev:bb&&!f.est?best*p-1:null,g:bb&&!f.est?growth(p,best):0,est:!!f.est,books:e.books,src:f.est?'schatting':'consensus',nb:Object.keys(e.books).length,sk:ev.sport_key,ct:ev.commence_time,oname:e.name,point:e.point,desc:e.player,ln:e.point??0,side:0});
+ }
+ const few=[...fairOf.values()].filter(f=>f.est).length;
+ if(few)(S.plFew||(S.plFew={}))[ev.id]=few;else if(S.plFew)delete S.plFew[ev.id];
+}
+function analyze(){
+ const titles={},matches=[];const now=new Date();
+ const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),t1=new Date(t0.getTime()+30*36e5);
+ for(const ev of S.events){
+  const st=new Date(ev.commence_time);
+  if(S.today&&(st<t0||st>t1))continue;
+  const groups={},pl={};
+  for(const b of ev.bookmakers||[]){titles[b.key]=b.title||b.key;
+   for(const m of b.markets||[]){
+    if(/_lay$/.test(m.key))continue;
+    if(/^player_/.test(m.key)){const mk=BASE(m.key).replace(/_alternate$/,'');for(const o of m.outcomes||[]){if(!o.description||!(o.price>1))continue;
+      const k=mk+'|'+o.description+'|'+o.name+'|'+(o.point??'');const e=pl[k]||(pl[k]={mkey:mk,player:o.description,name:o.name,point:o.point,books:{}});e.books[b.key]=Math.max(e.books[b.key]||0,+o.price)}continue}
+    const mk=BASE(m.key);
+    for(const o of m.outcomes||[]){
+     const pt=o.point;
+     // Handicaps vanuit de thuisploeg bekeken, zodat -1,25 thuis en +1,25 uit één markt vormen.
+     const line=/spreads/.test(mk)?(o.name===ev.home_team?pt:-pt):(pt??'');
+     const gk=mk+'|'+(o.description||'')+'|'+line,oid=o.name+'|'+(pt??'');
+     const g=groups[gk]||(groups[gk]={mkey:mk,desc:o.description||'',oids:{},books:{}});
+     g.oids[oid]={name:o.name,point:pt,ln:typeof line==='number'?line:(pt??0)};const bb=(g.books[b.key]||(g.books[b.key]={}));bb[oid]=Math.max(bb[oid]||0,+o.price);
+    }}}
+  const picks=[];
+  for(const g of Object.values(groups)){
+   const T=isDC(g.mkey)?2:1,sh=g.books[SHARP];
+   let ids,fair=null,src='';
+   if(sh&&Object.keys(sh).length>=2&&Object.values(sh).every(x=>x>1)){ids=Object.keys(sh);fair=norm(ids.map(i=>sh[i]),T);src='sharp'}
+   else{ids=Object.keys(g.oids);if(ids.length<2)continue;
+    const full=bk=>g.books[bk]&&ids.every(i=>g.books[bk][i]>1);
+    const fs=Object.keys(g.books).filter(full).map(bk=>norm(ids.map(i=>g.books[bk][i]),T));
+    if(fs.length>=3){fair=ids.map((_,j)=>fs.reduce((a,f)=>a+f[j],0)/fs.length);src='consensus'}}
+   if(!fair)continue;
+   if(/^correct_score/.test(g.mkey))src='consensus';
+   ids.forEach((id,j)=>{let best=0,bb=null;
+    for(const bk in g.books){if(!allowed(bk))continue;const pr=g.books[bk][id];if(pr>best){best=pr;bb=bk}}
+    const p=fair[j];if(!(p>0&&p<1))return;
+    picks.push({id:ev.id+'|'+g.mkey+'|'+g.desc+'|'+id,eid:ev.id,match:ev.home_team+' – '+ev.away_team,lg:ev.sport_key,st,mkey:g.mkey,label:label(ev,g,g.oids[id]),
+     price:bb?best:null,book:bb,p,ev:bb?best*p-1:null,g:bb?growth(p,best):0,books:Object.fromEntries(Object.keys(g.books).filter(k=>g.books[k][id]>1).map(k=>[k,g.books[k][id]])),src,sk:ev.sport_key,ct:ev.commence_time,oname:g.oids[id].name,point:g.oids[id].point,desc:g.desc,ln:g.oids[id].ln,side:SIDE(g.oids[id].name,ev)});
+   });
+  }
+  if(Object.keys(pl).length)playerPicks(ev,st,pl,picks);
+  aiPicksFor(ev,st,picks);
+  if(!picks.length)continue;
+  // Kansen die je uit Claude of ChatGPT hebt teruggezet, vervangen de kans van de site.
+  for(const p of picks){const a=S.aiP[p.id]||(S.shP[p.id]!=null?{p:S.shP[p.id]}:null);if(!a)continue;p.p0=p.p;p.src0=p.src;p.p=a.p;p.src='ai';p.est=false;if(p.price){p.ev=p.price*p.p-1;p.g=growth(p.p,p.price)}}
+  picks.sort((a,b)=>(b.ev??-9)-(a.ev??-9));
+  const sm=picks.filter(isSmart).sort((a,b)=>b.g-a.g);
+  matches.push({ev,st,picks,top:sm[0]||null,gok:picks.filter(p=>isVal(p)&&isGok(p)).length});
+ }
+ const all=matches.flatMap(m=>m.picks);
+ return {matches,titles,all,byId:Object.fromEntries(all.map(p=>[p.id,p]))};
+}
+const minE=()=>S.minEv/100;
+function verdict(p){
+ const q=p.src==='consensus'?' (schatting)':p.src==='ai'?' (AI)':'';
+ if(p.ev>=.05)return '<span class="v v-strong">Sterke value'+q+'</span>';
+ if(p.ev>=minE())return '<span class="v v-ok">Value'+q+'</span>';
+ if(p.ev>=0)return '<span class="v v-mid">Marginaal</span>';
+ return '<span class="v v-no">Geen value</span>';
+}
+const evBadge=x=>'<span class="ev '+(x>=minE()?'p':x>=0?'z':'n')+'">'+(x>0?'+':'')+pct(x)+'</span>';
+const bt=k=>esc(A.titles[k]||k);
+
+function header(){
+ $('#date').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const s=$('#status');
+ if(S.err){s.className='pill demo';s.textContent=S.err}
+ else if(!S.ready){s.className='pill';s.textContent='Odds laden…'}
+ else{s.className='pill';s.textContent=S.at?'Odds bijgewerkt '+new Date(S.at).toLocaleString('nl-NL',{weekday:'short',hour:'2-digit',minute:'2-digit'})+(S.remaining!=null&&S.admin?' · '+S.remaining+' API-credits over':''):'Vandaag nog geen odds geladen'}
+ $('#tab_acc').textContent=S.user?'Account':'Inloggen';
+ const val=A.all.filter(isSmart);const best=val[0]?val.reduce((a,b)=>b.g>a.g?b:a):null;
+ $('#stats').innerHTML=[
+  [A.matches.length,'wedstrijden met odds'],
+  [val.length,'slimme value-bets (EV ≥ '+S.minEv+'%, odds ≤ '+odd(S.maxOdds)+')'],
+  [best?'+'+pct(best.ev):'–',best?'slimste: '+esc(best.label)+' @ '+odd(best.price):'nog geen value gevonden']
+ ].map(([b,s])=>'<div class="stat"><b>'+b+'</b><span>'+s+'</span></div>').join('');
+}
+
+const isVal=p=>p.ev!=null&&p.ev>=minE();
+const isGok=p=>p.price>S.maxOdds;
+const isSmart=p=>isVal(p)&&!isGok(p);
+function smartHtml(p){
+ if(!isVal(p))return '';
+ if(isGok(p))return ' <span class="v v-mid" title="Odds boven '+odd(S.maxOdds)+': komt zelden uit, grote schommelingen">Gok</span>';
+ const n=stars(p.g);return ' <span class="star" title="Slim-score: weegt EV tegen de kans dat de bet uitkomt">'+'★'.repeat(n)+'☆'.repeat(3-n)+'</span>';
+}
+const myEvHtml=x=>x==null?'':'<span class="v '+(x>=.05?'v-strong':x>=minE()?'v-ok':x>=0?'v-mid':'v-no')+'">'+(x>0?'+':'')+pct(x)+'</span>';
+function pickRow(p,showMatch){
+ const my=S.my[p.id],myEv=my>1?my*p.p-1:null;
+ const aiC=(S.aiP[p.id]&&S.aiP[p.id].c)||(S.shC&&S.shC[p.id]);
+ return '<tr><td>'+(showMatch?'<span class="note">'+esc(p.match)+' · '+hm(p.st)+'</span><br>':'')+esc(p.label)+(aiC?'<br><span class="note">AI: '+esc(aiC)+'</span>':'')+'</td>'+
+  '<td class="r">'+(p.price?'<span class="num" style="font-size:18px">'+odd(p.price)+'</span><br><span class="note">'+bt(p.book)+'</span>':'<span class="note">geen aanbod</span>')+'</td>'+
+  '<td class="r num">'+odd(1/p.p)+'</td><td class="r">'+pct(p.p,0)+(p.aimk?'<br><span class="v v-ok" title="Markt en kans uit je AI-antwoord">AI</span>':p.src==='ai'?'<br><span class="v v-ok" title="Kans uit je AI-antwoord. Site: '+pct(p.p0,0)+'">AI</span> <span class="note">site '+pct(p.p0,0)+'</span>':'')+'</td>'+
+  '<td class="r">'+(p.est?'<span class="note">schatting<br>'+p.nb+' bookmaker'+(p.nb>1?'s':'')+'</span>':p.ev==null?'<span class="note">–</span>':'<span class="num">'+(p.ev>0?'+':'')+pct(p.ev)+'</span>'+smartHtml(p)+'<br>'+verdict(p))+'</td>'+
+  '<td class="r"><input class="my" inputmode="decimal" data-my="'+esc(p.id)+'" value="'+(my?String(my).replace('.',','):'')+'" placeholder="odds" aria-label="Jouw odds voor '+esc(p.label)+'"><br><span data-myev="'+esc(p.id)+'">'+myEvHtml(myEv)+'</span></td>'+
+  '<td class="r"><button class="lb" data-log="'+esc(p.id)+'">+ Log</button><br><button class="lb" style="margin-top:6px" data-ask="'+esc(p.id)+'">Vraag</button></td></tr>';
+}
+function pickTable(list,showMatch){
+ if(!list.length)return '<p class="note">Niets te tonen.</p>';
+ return '<div class="scroll"><table class="picks"><thead><tr><th>Bet</th><th class="r">Beste odds</th><th class="r">Eerlijk</th><th class="r">Kans</th><th class="r">EV</th><th class="r">Jouw odds</th><th></th></tr></thead><tbody>'+
+  list.map(p=>pickRow(p,showMatch)).join('')+'</tbody></table></div>';
+}
+function loadPanel(){
+ if(!S.admin)return '';
+ const L=S.loads,t0=new Date();t0.setHours(0,0,0,0);
+ return '<div class="loads"><div class="loads-h"><h2>Odds laden</h2><span class="note">Alleen jij ziet dit. Kost 2 credits per competitie als er vandaag nog gespeeld wordt, anders 0.'+(S.remaining!=null?' '+S.remaining+' credits over deze maand.':'')+'</span></div><div class="lgrid">'+
+  LEAGUES.map(([k,n])=>{const at=L[k],today=at&&at>=t0.getTime(),busy=S.loading===k;
+   return '<button class="ld'+(today?' done':'')+'" data-load="'+k+'"'+(S.loading?' disabled':'')+'><span>'+esc(n)+'</span><small>'+(busy?'Laden…':today?'Geladen '+hm(new Date(at))+' · opnieuw':'Laden')+'</small></button>'}).join('')+
+  '</div>'+(S.loadMsg?'<p class="note" role="status" style="margin:10px 0 0">'+esc(S.loadMsg)+'</p>':'')+'</div>';
+}
+const SECT=[['h2h','Uitslag (1X2)'],['double_chance','Dubbele kans'],['draw_no_bet','Draw no bet'],['btts','Beide teams scoren'],['totals','Aantal goals'],['team_totals','Goals per team'],['spreads','Handicap'],
+ ['h2h_3_way_h1','1e helft · uitslag'],['double_chance_h1','1e helft · dubbele kans'],['draw_no_bet_h1','1e helft · draw no bet'],['btts_h1','1e helft · beide teams scoren'],['totals_h1','1e helft · aantal goals'],['team_totals_h1','1e helft · goals per team'],['spreads_h1','1e helft · handicap'],
+ ['totals_corners','Corners'],['team_totals_corners','Corners per team'],['spreads_corners','Corners · handicap'],['totals_cards','Kaarten'],['spreads_cards','Kaarten · handicap'],
+ ['player_goal_scorer_anytime','Doelpuntenmaker'],['player_first_goal_scorer','Eerste doelpuntenmaker'],['player_to_score_or_assist','Scoort of geeft assist'],['player_shots_on_target','Schoten op doel'],['player_assists','Assists'],['player_to_receive_card','Kaart voor speler'],
+ ['correct_score','Juiste eindstand'],['halftime_fulltime','Rust / eindstand'],['odd_even','Even of oneven aantal goals']];
+const SN=Object.fromEntries(SECT);
+const GROUPS=[['main','Hoofdmarkten',8],['h1','1e helft',8],['corners','Corners en kaarten',5],['score','Juiste eindstand, even/oneven',2],['scorers','Doelpuntenmakers',4],['players','Spelers: schoten, assists, kaarten',8]];
+const GN=Object.fromEntries(GROUPS.map(g=>[g[0],g[1]]));
+const rank=p=>{const c=p.label[0];return c==='1'?0:c==='X'?1:c==='2'?2:3};
+const inMarket=(a,b)=>(a.desc||'').localeCompare(b.desc||'')||((a.ln??0)-(b.ln??0))||(/^\d|^X/.test(a.label)?rank(a)-rank(b):a.side-b.side)||a.label.localeCompare(b.label,'nl',{numeric:true});
+function chips(attr,cur,opts,sm){return '<div class="chips">'+opts.map(([k,n])=>'<button class="chip'+(sm?' sm':'')+'" '+attr+'="'+k+'" aria-pressed="'+(cur===k)+'">'+n+'</button>').join('')+'</div>'}
+// ---------- Markten laden via AI (gratis): de AI zoekt odds en schat kansen, jij plakt het antwoord terug.
+const AIMK={
+ '1X2':['h2h','uitslag: 1, X of 2'],'DC':['double_chance','dubbele kans: 1X, 12 of X2'],'DNB':['draw_no_bet','draw no bet: 1 of 2'],'BTTS':['btts','beide teams scoren: ja of nee'],
+ 'GOALS':['totals','aantal goals: over of onder, met lijn (bijv. 2.5)'],'TEAMGOALS':['team_totals','goals van één team: over of onder, lijn, team 1 of 2'],'HANDICAP':['spreads','handicap: 1 of 2, lijn (bijv. -1.5)'],
+ 'H1-1X2':['h2h_3_way_h1','1e helft uitslag: 1, X of 2'],'H1-GOALS':['totals_h1','1e helft goals: over of onder, lijn'],'H1-BTTS':['btts_h1','1e helft beide teams scoren: ja of nee'],'H1-DC':['double_chance_h1','1e helft dubbele kans: 1X, 12 of X2'],
+ 'CORNERS':['totals_corners','corners totaal: over of onder, lijn'],'CORNERS-TEAM':['team_totals_corners','corners van één team: over of onder, lijn, team 1 of 2'],'KAARTEN':['totals_cards','gele kaarten totaal: over of onder, lijn'],
+ 'STAND':['correct_score','juiste eindstand, bijv. 2-1 (thuis eerst)'],'RUST-EIND':['halftime_fulltime','rust/eindstand, bijv. 1/1 of X/2'],'ONEVEN':['odd_even','aantal goals: even of oneven'],
+ 'SCORER':['player_goal_scorer_anytime','speler scoort: ja, met spelersnaam'],'EERSTE':['player_first_goal_scorer','speler scoort als eerste: ja, met spelersnaam'],
+ 'SCOREASSIST':['player_to_score_or_assist','speler scoort of geeft assist: ja, met spelersnaam'],'SCHOTEN':['player_shots_on_target','schoten op doel van speler: over, lijn (bijv. 0.5), spelersnaam'],
+ 'ASSIST':['player_assists','speler geeft assist: ja, met spelersnaam'],'KAART':['player_to_receive_card','speler krijgt kaart: ja, met spelersnaam']};
+const AIGRP={main:['1X2','DC','DNB','BTTS','GOALS','TEAMGOALS','HANDICAP'],h1:['H1-1X2','H1-GOALS','H1-BTTS','H1-DC'],corners:['CORNERS','CORNERS-TEAM','KAARTEN'],score:['STAND','RUST-EIND','ONEVEN'],scorers:['SCORER','EERSTE'],players:['SCOREASSIST','SCHOTEN','ASSIST','KAART']};
+function aiMarketPrompt(m){
+ const e=m.ev,codes=[...S.mkSel].flatMap(g=>AIGRP[g]||[]),f=(mk,n,pt)=>{const p=m.picks.find(q=>q.mkey===mk&&q.oname===n&&(pt==null||q.point===pt));return p?pct(p.p,0):'?'};
+ const pl=/SCORER|EERSTE|SCOREASSIST|SCHOTEN|ASSIST|KAART/.test(codes.join(' '));
+ return 'Zoek de actuele odds voor '+e.home_team+' (team 1, thuis) – '+e.away_team+' (team 2, uit), '+(LNAME[e.sport_key]||e.sport_key)+', '+m.st.toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.\n'+
+  'Kijk bij bookmakers (bijv. TOTO, Unibet, BetCity, Bet365, Pinnacle) of een oddsvergelijker (bijv. Oddschecker of OddsPortal). Geef daarnaast per uitkomst je eigen inschatting van de echte kans zonder bookmakersmarge, op basis van de odds en actuele informatie (blessures, vorm, verwachte opstellingen'+(pl?', minuten en scoringsratio per 90 minuten van de spelers':'')+').\n\n'+
+  'Ter controle, eerlijke kansen volgens Pinnacle: '+e.home_team+' wint '+f('h2h',e.home_team)+', gelijk '+f('h2h','Draw')+', '+e.away_team+' wint '+f('h2h',e.away_team)+', over 2,5 goals '+f('totals','Over',2.5)+'.\n\n'+
+  'Markten die ik wil (code: wat):\n'+codes.map(c=>'- '+c+': '+AIMK[c][1]).join('\n')+'\n'+
+  (pl?'Neem voor spelersmarkten de 8 tot 12 meest waarschijnlijke spelers van beide teams.\n':'')+
+  'Neem per markt de gangbare lijnen (bijv. goals 1.5, 2.5 en 3.5) en beide kanten (over én onder, ja én nee).\n\n'+
+  'Sluit je antwoord af met een blok dat begint met de regel SITE-MARKTEN. Zet daarin per uitkomst één regel, precies in dit formaat:\n'+
+  'CODE | uitkomst | lijn | team of speler | odds | bookmaker | kans%\n'+
+  'Voorbeelden:\nGOALS | over | 2.5 | - | 1.85 | TOTO | 54%\nTEAMGOALS | over | 1.5 | 1 | 2.10 | Unibet | 45%\nSCORER | ja | - | Troy Parrott | 2.60 | TOTO | 36%\nSTAND | 2-1 | - | - | 9.00 | Bet365 | 10%\n'+
+  'Gebruik - als iets niet van toepassing is. Kon je de odds niet vinden, zet dan - bij odds en bookmaker, maar geef wel je kans. Verzin geen odds. Zet niets anders in het blok. Antwoord verder kort in het Nederlands.'+SAMENV;
+}
+// Eén regel uit het blok SITE-MARKTEN omzetten naar een uitkomst die de site kent.
+function aiMkRow(ev,f){
+ const [c0,u0,l0,w0,o0,b0,k0]=f,c=c0.toUpperCase().replace(/[^A-Z0-9-]/g,''),def=AIMK[c];if(!def)return null;
+ const mkey=def[0],H=ev.home_team,Aw=ev.away_team,u=fold(u0).trim(),num_=x=>{const v=parseFloat(String(x).replace(',','.').replace(/[^\d.+-]/g,''));return isFinite(v)?v:null};
+ const point=num_(l0),who=(w0||'').trim().replace(/^-$/,''),odds=num_(o0),k=num_(k0);
+ const tm=x=>/^(1|thuis|home)$/.test(x)||fold(x)===fold(H)?H:/^(2|uit|away)$/.test(x)||fold(x)===fold(Aw)?Aw:/^(x|gelijk|draw)$/.test(x)?'Draw':null;
+ const ou=/^(over|boven|meer)/.test(u)?'Over':/^(onder|under|minder)/.test(u)?'Under':null,yn=/^(ja|yes|j)$/.test(u)?'Yes':/^(nee|no|n)$/.test(u)?'No':null;
+ let name=null,desc='',pt=null;
+ if(/^h2h/.test(mkey))name=tm(u);
+ else if(/^double_chance/.test(mkey)){const d={'1x':H+' or Draw','12':H+' or '+Aw,'x2':'Draw or '+Aw,'2x':'Draw or '+Aw,'x1':H+' or Draw','21':H+' or '+Aw}[u.replace(/\s/g,'')];name=d||null}
+ else if(mkey==='draw_no_bet')name=tm(u);
+ else if(/^btts/.test(mkey))name=yn;
+ else if(/^(totals|team_totals)/.test(mkey)){name=ou;pt=point;if(/team_totals/.test(mkey)){desc=tm(fold(who))||'';if(!desc||desc==='Draw')return null}if(pt==null)return null}
+ else if(mkey==='spreads'){name=tm(u);pt=point;if(pt==null)return null}
+ else if(mkey==='correct_score'){const y=u.match(/^(\d+)\s*[-:]\s*(\d+)$/);if(y)name=H+':'+y[1]+'|'+Aw+':'+y[2]}
+ else if(mkey==='halftime_fulltime'){const y=u.split(/\s*\/\s*/);if(y.length===2&&tm(y[0])&&tm(y[1]))name=tm(y[0])+'/'+tm(y[1])}
+ else if(mkey==='odd_even')name=/^on/.test(u)?'Odd':/^even/.test(u)?'Even':null;
+ else if(/^player_/.test(mkey)){if(!who)return null;desc=who;if(mkey==='player_shots_on_target'){name=ou||'Over';pt=point!=null?point:0.5}else name=yn||'Yes'}
+ if(!name||(name==='Draw'&&!/^h2h/.test(mkey)))return null;
+ const p=k>0&&k<100?k/100:odds>1?1/odds/1.06:null;if(!p)return null;
+ return {mkey,name,point:pt,desc,price:odds>1&&odds<1000?odds:null,book:(b0||'').trim().replace(/^-$/,'').slice(0,30),p,est:!(k>0)};
+}
+function parseAIMarkets(txt,ev){
+ const rows=[];const i=txt.search(/SITE-MARKTEN/i),body=i>=0?txt.slice(i):txt;
+ for(const line of body.split(/\r?\n/)){const f=line.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(x=>x.replace(/[*`_]/g,'').trim());if(f.length<7)continue;
+  const r=aiMkRow(ev,f);if(r)rows.push(r)}
+ return rows;
+}
+function aiPicksFor(ev,st,picks){
+ const rowsAll=[...((S.aiMk[ev.id]||{}).rows||[]),...(S.shMk[ev.id]||[])];if(!rowsAll.length)return;
+ const have=new Set(picks.map(p=>p.mkey+'|'+(p.desc||'')+'|'+p.oname+'|'+(p.point??'')));
+ for(const r of rowsAll){const key=r.mkey+'|'+(r.desc||'')+'|'+r.name+'|'+(r.point??'');if(have.has(key))continue;have.add(key);
+  const pl=/^player_/.test(r.mkey),lab=pl?plLabel({mkey:r.mkey,player:r.desc,name:r.name,point:r.point}):label(ev,{mkey:r.mkey,desc:r.desc},{name:r.name,point:r.point});
+  picks.push({id:ev.id+'|ai|'+key,eid:ev.id,match:ev.home_team+' – '+ev.away_team,lg:ev.sport_key,st,mkey:r.mkey,label:lab,price:r.price,book:r.book?r.book+' (AI)':null,p:r.p,
+   ev:r.price?r.price*r.p-1:null,g:r.price?growth(r.p,r.price):0,books:{},src:'ai',aimk:true,sk:ev.sport_key,ct:ev.commence_time,oname:r.name,point:r.point,desc:r.desc||undefined,ln:r.point??0,side:0});
+ }
+}
+// ---------- Gedeelde AI-antwoorden (voor iedereen zichtbaar)
+const SAMENV='\n\nBegin je antwoord met een blok dat begint met de regel SAMENVATTING, met maximaal 5 korte punten (één regel per punt, begin elke regel met "- ") met het belangrijkste voor iemand die wil wedden.';
+const KINDNL={preview:'Voorbeschouwing',bets:'Beoordeling van de bets',markets:'Markten geladen met AI'};
+function aiSummary(txt){
+ const clean=s=>s.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_`#>]/g,'').replace(/\s+/g,' ').trim();
+ const lines=txt.split(/\r?\n/),i=lines.findIndex(l=>/^\W*SAMENVATTING\W*$/i.test(l.trim())||/^\W*SAMENVATTING\s*:/i.test(l.trim()));
+ let pts=[];
+ if(i>=0){const first=lines[i].replace(/^\W*SAMENVATTING\s*:?\s*/i,'').trim();if(first)pts.push(first);
+  for(const l of lines.slice(i+1)){const t=l.trim();if(!t){if(pts.length)break;continue}if(/^\W*SITE-|^#{1,6}\s|^\|/.test(t))break;pts.push(t);if(pts.length>=6)break}}
+ if(!pts.length){const body=txt.split(/SITE-(KANSEN|MARKTEN)/i)[0];pts=body.split(/\r?\n/).map(s=>s.trim()).filter(s=>/^[-•*]|^\d+[.)]/.test(s)&&!/\|/.test(s)).slice(0,5);
+  if(!pts.length){const t=clean(body.split(/\r?\n/).filter(l=>!/\||\t/.test(l)&&!/\d\s*%/.test(l)).join('\n'));return t?(t.length>500?t.slice(0,500).replace(/\s\S*$/,'')+'…':t):''}}
+ return pts.map(p=>'- '+clean(p.replace(/^([-•*]|\d+[.)])\s*/,''))).filter(p=>p.length>2).join('\n').slice(0,1500);
+}
+function buildShared(){
+ const mk={},pr={},cm={};
+ // Nieuwste eerst: de eerste waarde per sleutel wint.
+ for(const n of S.notes||[]){
+  for(const r of n.rows||[]){const E=mk[n.event_id]||(mk[n.event_id]=new Map()),k=r.mkey+'|'+(r.desc||'')+'|'+r.name+'|'+(r.point??'');if(!E.has(k))E.set(k,r)}
+  for(const [pid,v] of Object.entries(n.probs||{}))if(pr[pid]==null)pr[pid]=v;
+  for(const [pid,v] of Object.entries(n.comments||{}))if(cm[pid]==null)cm[pid]=v;
+ }
+ S.shMk=Object.fromEntries(Object.entries(mk).map(([k,m])=>[k,[...m.values()]]));S.shP=pr;S.shC=cm;
+}
+async function loadNotes(){
+ if(!sb)return;const {data,error}=await sb.rpc('ai_notes_get');
+ if(!error){S.notes=data||[];buildShared()}
+}
+function notesBlock(m){
+ const ns=(S.notes||[]).filter(n=>n.event_id===m.ev.id);
+ if(!ns.length)return '';
+ return '<div class="card" style="margin:0 0 14px"><h3 style="margin-top:0">Samenvattingen van Claude en ChatGPT <span class="note">(gedeeld door gebruikers)</span></h3>'+
+  ns.slice(0,8).map(n=>{const nr=(n.rows||[]).length,np=Object.keys(n.probs||{}).length;
+   return '<div style="border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(KINDNL[n.kind]||n.kind)+'</b><span class="note">'+new Date(n.created_at).toLocaleString('nl-NL',{weekday:'short',hour:'2-digit',minute:'2-digit'})+(n.mine?' · door jou':n.by_admin?' · door de beheerder':' · door een gebruiker')+
+    ((n.mine||S.admin)?' <button class="lb" type="button" data-notedel="'+esc(n.id)+'">Verwijder</button>':'')+'</span></div>'+
+    (n.summary?'<ul style="margin:6px 0 0;padding-left:18px">'+n.summary.split('\n').map(l=>'<li>'+esc(l.replace(/^-\s*/,''))+'</li>').join('')+'</ul>':'')+
+    (nr||np?'<p class="note" style="margin:4px 0 0">'+[nr?nr+' uitkomst'+(nr>1?'en':'')+' toegevoegd aan de markten':'',np?np+' kans'+(np>1?'en':'')+' bijgewerkt (gemarkeerd met AI)':''].filter(Boolean).join(' · ')+'</p>':'')+'</div>'}).join('')+
+  '<p class="note" style="margin:6px 0 0">AI kan zich vergissen. Controleer odds en nieuws zelf voor je inzet.</p></div>';
+}
+// Tabellen en lijstjes uit een AI-antwoord aan de bets van een wedstrijd koppelen, ook zonder codes.
+// Kiest per regel de kolom met de eigen kans van de AI ("Mijn kans", "Inschatting"), niet de kans van de site.
+function aiLineBet(m,text){
+ const t=' '+fold(text).replace(/(\d),(\d)/g,'$1.$2')+' ',ps=m.picks.filter(p=>!p.est||true);
+ // Spelers: achternaam + soort bet.
+ const kind=/eerste|first|1e doelpunt|als eerste/.test(t)?'player_first_goal_scorer':/scoor\w*\s*(of|\/|en\/of)\s*assist|doelpunt of assist|goal or assist/.test(t)?'player_to_score_or_assist':/schot|shots/.test(t)?'player_shots_on_target':/\bassist/.test(t)?'player_assists':/kaart|card/.test(t)&&!/kaarten\b.*(over|onder)/.test(t)?'player_to_receive_card':'player_goal_scorer_anytime';
+ let best=null;
+ for(const p of ps){if(!/^player_/.test(p.mkey)||!p.desc)continue;const parts=fold(p.desc).split(/[\s\-'.]+/).filter(w=>w.length>=3),last=parts[parts.length-1];
+  if(!last||!new RegExp('\\b'+esR(last)+'\\b').test(t))continue;if(p.mkey!==kind)continue;
+  if(p.mkey==='player_shots_on_target'){const y=t.match(/(\d)\s*\+|over\s*(\d(?:\.5)?)/);const pt=y?(y[1]?+y[1]-.5:+y[2]):.5;if(p.point!=null&&p.point!==pt)continue}
+  if(p.oname==='No'||p.oname==='Under')continue;best=p;break}
+ if(best)return best;
+ if(/\b(scoort|eerste|assist|schot)/.test(t)&&ps.some(p=>/^player_/.test(p.mkey)&&p.desc&&t.includes(fold(p.desc).split(/\s+/).pop())))return null;
+ // "AZ over 1,5 goals": goals van één team.
+ const tt=t.match(/(over|onder|under|meer dan|minder dan)\s*(\d+(?:\.\d+)?)/);
+ if(tt){const pos=tt.index;for(const mn of findMentions(t)){if(mn.eid!==m.ev.id||mn.end>pos||pos-mn.end>12)continue;
+  const nm=/over|meer/.test(tt[1])?'Over':'Under',kk=/corner/.test(t)?'team_totals_corners':'team_totals';
+  const q=ps.find(p=>p.mkey===kk&&p.desc===mn.team&&p.oname===nm&&p.point===+tt[2]);return q||null}}
+ // Overige markten: via de boost-herkenning, met de wedstrijdnaam ervoor.
+ const r=parseBoost(m.ev.home_team+' - '+m.ev.away_team+': '+String(text).replace(/\d+(?:[.,]\d+)?\s*%/g,' '));
+ const ok=r.legs.filter(l=>l.pick&&l.pick.id&&l.eid===m.ev.id);
+ return ok.length===1?A.byId[ok[0].pick.id]||ok[0].pick:null;
+}
+function aiMatchBets(txt,m){
+ const probs={},comments={};let n=0,tried=0,head=null;
+ const body=txt.split(/SITE-(?:KANSEN|MARKTEN)/i)[0];
+ for(const raw of body.split(/\r?\n/)){
+  const line=raw.replace(/[*_`]/g,'').trim();if(!line||/^[|:\-\s]+$/.test(line))continue;
+  const cells=(/\|/.test(line)?line.replace(/^\|/,'').replace(/\|$/,'').split('|'):/\t/.test(line)?line.split('\t'):[line]).map(c=>c.trim());
+  const isPct=c=>/^~?\s*\d{1,3}(?:[.,]\d+)?\s*%$/.test(c);
+  if(!cells.some(isPct)){if(cells.length>1&&cells.some(c=>/kans|%/i.test(c)))head=cells.map(c=>fold(c));if(cells.length===1&&!/%/.test(line))continue;if(cells.length>1)continue}
+  // Kolom kiezen.
+  let pi=-1;const pc=cells.map((c,i)=>isPct(c)?i:-1).filter(i=>i>=0);
+  if(head&&head.length===cells.length){const own=pc.find(i=>/mijn|eigen|jouw|inschat|echte|geschat|\bai\b|claude|chatgpt|reele|werkelijk/.test(head[i])&&!/site/.test(head[i]));if(own!=null)pi=own;else{const ns=pc.filter(i=>!/site|markt|bookmaker|impliciet/.test(head[i]));pi=ns.length?ns[ns.length-1]:-1}}
+  let v=null,label=cells[0];
+  if(pi>=0)v=parseFloat(cells[pi].replace(',','.').replace(/[^\d.]/g,''))/100;
+  else if(pc.length)v=parseFloat(cells[pc[pc.length-1]].replace(',','.').replace(/[^\d.]/g,''))/100;
+  else{// Losse tekstregel: "Gouiri scoort: 33%" of "Over 2,5 goals – kans 58%".
+   const ms=[...line.matchAll(/(\d{1,3}(?:[.,]\d+)?)\s*%/g)];if(!ms.length)continue;
+   const y=line.match(/(?:mijn|eigen|echte|inschatting|ai)[^\d%]{0,20}(\d{1,3}(?:[.,]\d+)?)\s*%/i);v=parseFloat((y?y[1]:ms[ms.length-1][1]).replace(',','.'))/100;label=line.replace(/^[-•\d.)\s]+/,'').split(/[:–—=(]|\s-\s/)[0]}
+  if(!(v>0&&v<1))continue;tried++;
+  const p=aiLineBet(m,label);if(!p)continue;
+  if(!probs[p.id])n++;probs[p.id]=Math.round(v*1e4)/1e4;
+  const rest=cells.slice(1).filter((c,i)=>!isPct(c)&&!/^[\d.,~+\-x×\s€]+$/.test(c)&&c.length>1&&!(head&&head[i+1]&&/odds|bookmaker|book|wh|toto/.test(head[i+1]))).join(' · ');
+  if(rest)comments[p.id]=rest.slice(0,120);
+ }
+ return {probs,comments,n,tried};
+}
+async function shareAI(txt,eid){
+ let m=A.matches.find(x=>x.ev.id===eid);if(!m)return {err:'Wedstrijd niet gevonden.'};
+ let mt=aiMatchBets(txt,m),moved='';
+ // Geplakt bij de verkeerde wedstrijd? Kijk of het antwoord beter bij een andere past.
+ if(mt.n<2&&mt.tried>=2&&!/SITE-KANSEN/i.test(txt)){let bm=null,bt_=mt;for(const x of A.matches){if(x===m)continue;const r2=aiMatchBets(txt,x);if(r2.n>bt_.n)bm=x,bt_=r2}if(bm&&bt_.n>=2){m=bm;eid=bm.ev.id;mt=bt_;moved=' Dit antwoord hoort bij '+bm.ev.home_team+' – '+bm.ev.away_team+'; daar is het gezet.'}}
+ const rows=parseAIMarkets(txt,m.ev).map(r=>({mkey:r.mkey,name:r.name,point:r.point,desc:r.desc||'',price:r.price,book:r.book,p:Math.round(r.p*1e4)/1e4}));
+ const probs={};
+ for(const x of txt.matchAll(/\b(B\d{1,6})\b[\s*_`|:=–\-]*(\d{1,3}(?:[.,]\d+)?)\s*%/g)){const v=parseFloat(x[2].replace(',','.'))/100,pid=S.aiMap.c[x[1]];
+  if(pid&&pid.startsWith(eid+'|')&&v>0&&v<1)probs[pid]=Math.round(v*1e4)/1e4}
+ for(const [k,v] of Object.entries(mt.probs))if(probs[k]==null)probs[k]=v;const comments=mt.comments;
+ const summary=aiSummary(txt),kind=rows.length?'markets':Object.keys(probs).length?'bets':'preview';
+ if(!summary&&!rows.length&&!Object.keys(probs).length)return {err:'Er staat niets bruikbaars in dit antwoord.'};
+ const {error}=await sb.rpc('ai_note_add',{event_id:eid,kind,summary,rows,probs,comments});
+ if(error)return {err:rpcErr(error)};
+ await loadNotes();
+ return {ok:'Gedeeld met iedereen: '+[summary?'samenvatting':'',rows.length?rows.length+' uitkomsten':'',Object.keys(probs).length?Object.keys(probs).length+' kansen bij de bets in de tabel':''].filter(Boolean).join(', ')+'.'+(mt.tried>mt.n?' '+(mt.tried-mt.n)+' regel'+(mt.tried-mt.n>1?'s':'')+' kon ik niet aan een bet koppelen (staat die markt hier wel?).':'')+moved,eid};
+}
+// ---------- Meer markten voor alle wedstrijden tegelijk via AI (per deel van een paar wedstrijden, zodat het antwoord niet te lang wordt)
+function wCode(eid){const M=S.aiMap;M.w=M.w||{};for(const k in M.w)if(M.w[k]===eid)return k;M.wn=(M.wn||0)+1;const k='W'+M.wn;M.w[k]=eid;ls.set('vb_aimap',M);return k}
+function bulkMatches(){const now=Date.now();return A.matches.filter(m=>(S.league==='all'||S.league===m.ev.sport_key)&&m.st.getTime()>now-15*6e4).sort((a,b)=>a.st-b.st)}
+function bulkSize(){return [...S.mkSel].some(g=>g==='scorers'||g==='players')?3:[...S.mkSel].length>=3?4:6}
+function bulkPrompt(ms){
+ const codes=[...S.mkSel].flatMap(g=>AIGRP[g]||[]),pl=codes.some(c=>/SCORER|EERSTE|SCOREASSIST|SCHOTEN|ASSIST|KAART/.test(c));
+ const f=(m,mk,n,pt)=>{const p=m.picks.find(q=>q.mkey===mk&&q.oname===n&&(pt==null||q.point===pt));return p?pct(p.p,0):'?'};
+ return 'Zoek de actuele odds voor deze '+ms.length+' wedstrijden. Kijk bij bookmakers (bijv. TOTO, Unibet, BetCity, Bet365, Pinnacle) of een oddsvergelijker (bijv. Oddschecker of OddsPortal). Geef per uitkomst ook je eigen inschatting van de echte kans zonder bookmakersmarge, op basis van de odds en actuele informatie (blessures, vorm, verwachte opstellingen'+(pl?', minuten en scoringsratio van spelers':'')+').\n\n'+
+  'Wedstrijden (code: thuis = team 1 – uit = team 2):\n'+ms.map(m=>'- '+wCode(m.ev.id)+': '+m.ev.home_team+' – '+m.ev.away_team+' ('+(LNAME[m.ev.sport_key]||m.ev.sport_key)+', '+m.st.toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'; Pinnacle: 1 '+f(m,'h2h',m.ev.home_team)+', X '+f(m,'h2h','Draw')+', 2 '+f(m,'h2h',m.ev.away_team)+')').join('\n')+'\n\n'+
+  'Markten die ik per wedstrijd wil (code: wat):\n'+codes.map(c=>'- '+c+': '+AIMK[c][1]).join('\n')+'\n'+
+  (pl?'Neem voor spelersmarkten per wedstrijd de 4 tot 6 meest waarschijnlijke spelers.\n':'')+(ms.length>8?'Het zijn veel wedstrijden: neem per markt alleen de belangrijkste lijn (bijv. goals 2.5, corners 9.5), wel beide kanten (over én onder, ja én nee). Houd de samenvatting per wedstrijd op één korte zin.\n':'Neem per markt de gangbare lijnen en beide kanten (over én onder, ja én nee).\n')+'Behandel ALLE wedstrijden hierboven. Past niet alles in één antwoord, stop dan na een complete regel en schrijf als laatste regel: GA DOOR. Ik vraag dan om de rest.\n\n'+
+  'Begin je antwoord met een blok dat begint met de regel SAMENVATTING, met per wedstrijd één regel: "W-code: belangrijkste punten voor wie wil wedden" (blessures, vorm, verwachting), maximaal 2 zinnen.\n\n'+
+  'Sluit af met een blok dat begint met de regel SITE-MARKTEN. Zet daarin per uitkomst één regel, precies in dit formaat:\n'+
+  'WEDSTRIJD | CODE | uitkomst | lijn | team of speler | odds | bookmaker | kans%\n'+
+  'Voorbeelden:\n'+wCode(ms[0].ev.id)+' | GOALS | over | 2.5 | - | 1.85 | TOTO | 54%\n'+wCode(ms[0].ev.id)+' | TEAMGOALS | over | 1.5 | 1 | 2.10 | Unibet | 45%\n'+(pl?wCode(ms[0].ev.id)+' | SCORER | ja | - | (spelersnaam) | 2.60 | TOTO | 36%\n':'')+
+  'Gebruik - als iets niet van toepassing is. Kon je de odds niet vinden, zet dan - bij odds en bookmaker, maar geef wel je kans. Verzin geen odds. Zet niets anders in het blok. Houd de rest van je antwoord kort, in het Nederlands.';
+}
+function parseBulk(txt){
+ const M=(S.aiMap.w)||{},rows={},sum={};
+ const lines=txt.split(/\r?\n/);let inSum=false;
+ for(const raw of lines){
+  const line=raw.replace(/[*_`]/g,'').trim();
+  if(/^\W*SAMENVATTING\W*$/i.test(line)){inSum=true;continue}
+  if(/SITE-MARKTEN/i.test(line)){inSum=false;continue}
+  const f=line.replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());
+  if(f.length>=8&&/^W\d+$/i.test(f[0])){const eid=M[f[0].toUpperCase()],m=eid&&A.matches.find(x=>x.ev.id===eid);if(!m)continue;const r=aiMkRow(m.ev,f.slice(1));if(r)(rows[eid]||(rows[eid]=[])).push(r);continue}
+  const y=line.match(/^[-•\s]*\(?(W\d+)\)?\s*[:–-]\s*(.+)$/i);
+  if(y&&(inSum||!/\|/.test(line))){const eid=M[y[1].toUpperCase()];if(eid&&!sum[eid])sum[eid]=y[2].replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').trim().slice(0,600)}
+ }
+ return {rows,sum};
+}
+async function applyBulk(txt){
+ const {rows,sum}=parseBulk(txt),ids=[...new Set([...Object.keys(rows),...Object.keys(sum)])];
+ if(!ids.length)return 'Geen wedstrijden herkend. Plak het hele antwoord, met het blok SITE-MARKTEN (regels die beginnen met een W-code, bijv. “W3 | GOALS | over | 2.5 | …”).';
+ const nr=ids.reduce((a,e)=>a+(rows[e]||[]).length,0);
+ if(S.user){let ok=0,err='';
+  for(const eid of ids){const rs=(rows[eid]||[]).map(r=>({mkey:r.mkey,name:r.name,point:r.point,desc:r.desc||'',price:r.price,book:r.book,p:Math.round(r.p*1e4)/1e4}));
+   const {error}=await sb.rpc('ai_note_add',{event_id:eid,kind:rs.length?'markets':'preview',summary:sum[eid]?'- '+sum[eid]:null,rows:rs,probs:{},comments:{}});
+   if(error)err=rpcErr(error);else ok++}
+  await loadNotes();
+  return 'Gedeeld met iedereen: '+ok+' wedstrijd'+(ok===1?'':'en')+', '+nr+' uitkomsten'+(Object.keys(sum).length?', met samenvatting':'')+'.'+(err?' Niet gelukt bij '+(ids.length-ok)+': '+err:'');
+ }
+ for(const eid of ids){if(!rows[eid])continue;const E=S.aiMk[eid]||{rows:[]},key=r=>r.mkey+'|'+r.desc+'|'+r.name+'|'+(r.point??'');const old=new Map(E.rows.map(r=>[key(r),r]));for(const r of rows[eid])old.set(key(r),r);S.aiMk[eid]={t:Date.now(),rows:[...old.values()]}}
+ ls.set('vb_aimk',S.aiMk);
+ return nr+' uitkomsten geladen bij '+Object.keys(rows).length+' wedstrijden (alleen in jouw browser; log in om ze met iedereen te delen).';
+}
+function bulkPanel(){
+ const ms=bulkMatches();if(!ms.length)return '';
+ S.bulkParts=[ms];
+ const sel=S.mkSel;
+ return '<details class="loads" style="margin:0 0 20px"'+(S.bulkOpen?' open':'')+' data-bulk="1"><summary><b>Meer markten voor alle wedstrijden laden met AI (gratis)</b> <span class="note">'+ms.length+' wedstrijden'+(S.league!=='all'?' in '+esc(LNAME[S.league]||S.league):'')+'</span></summary>'+
+  '<p class="note">Kies de markten, klik één keer op Claude of ChatGPT en plak het antwoord hieronder. Alle wedstrijden worden in één keer gevuld'+(S.user?' en met iedereen gedeeld':'; log in om het met iedereen te delen')+'. Kies hierboven een competitie als je alleen die wedstrijden wilt.</p>'+
+  '<div class="books">'+GROUPS.map(([k,nm])=>'<label><input type="checkbox" data-mk="'+k+'"'+(sel.has(k)?' checked':'')+'>'+nm+'</label>').join('')+'</div>'+
+  (sel.size?'<div class="bar" style="margin-top:12px"><button class="btn alt" type="button" data-bulkai="0" data-to="claude">Laad alle '+ms.length+' wedstrijden met Claude</button><button class="lb" type="button" data-bulkai="0" data-to="chatgpt">of met ChatGPT</button></div><p class="note" style="margin:6px 0 0">Stopt de AI halverwege met “GA DOOR”? Typ dan in de chat “ga door” en plak alle antwoorden samen in het vak hieronder.</p>':'<p class="note">Vink minstens één groep markten aan.</p>')+
+  '<label style="display:block;margin-top:12px">Antwoord hier plakken (bij “ga door” alle antwoorden samen)<textarea id="bulk_txt" rows="4" style="width:100%" placeholder="W1 | GOALS | over | 2.5 | - | 1.85 | TOTO | 54%"></textarea></label>'+
+  '<div class="bar" style="margin-top:8px"><button class="btn" type="button" id="bulk_apply">'+(S.user?'Delen met iedereen':'Laden in mijn browser')+'</button>'+(S.bulkMsg?'<span class="note" role="status">'+esc(S.bulkMsg)+'</span>':'')+'</div></details>';
+}
+function aiLoader(m){
+ const sel=S.mkSel;
+ return '<div class="loads" style="margin:12px 0"><div class="loads-h"><h2>'+(S.admin?'Of: laad met AI (gratis)':'Meer markten laden met AI (gratis)')+'</h2><span class="note">Kost geen credits. Claude of ChatGPT zoekt de odds op en schat de kansen. Plak het antwoord daarna in “Antwoord van Claude of ChatGPT hier plakken” hierboven: de markten komen dan bij deze wedstrijd te staan, gemarkeerd met AI'+(S.user?', voor iedereen zichtbaar':'. Log in om ze met iedereen te delen')+'.</span></div>'+
+  (S.admin?'':'<div class="books">'+GROUPS.map(([k,n])=>'<label><input type="checkbox" data-mk="'+k+'"'+(sel.has(k)?' checked':'')+'>'+n+'</label>').join('')+'</div>')+
+  '<div class="bar" style="margin-top:10px"><span class="note">'+(S.admin?'Gebruikt de groepen die je hierboven aanvinkt.':'')+'</span><button class="btn alt" type="button" data-mkaiload="'+esc(m.ev.id)+'" data-to="claude"'+(sel.size?'':' disabled')+'>Laad met Claude</button><button class="lb" type="button" data-mkaiload="'+esc(m.ev.id)+'" data-to="chatgpt"'+(sel.size?'':' disabled')+'>of met ChatGPT</button>'+
+  (S.aiMk[m.ev.id]?'<button class="lb" type="button" data-mkaiclear="'+esc(m.ev.id)+'">AI-markten wissen ('+S.aiMk[m.ev.id].rows.length+')</button>':'')+'</div></div>';
+}
+function marketLoader(m){
+ const x=S.extra[m.ev.id];
+ if(!S.admin)return aiLoader(m);
+ const sel=S.mkSel,cost=[...sel].reduce((a,k)=>a+(GROUPS.find(g=>g[0]===k)||[0,0,0])[2],0);
+ return '<div class="loads" style="margin:12px 0"><div class="loads-h"><h2>Meer markten</h2><span class="note">Alleen jij ziet dit. Ongeveer 1 credit per markt die de bookmakers aanbieden. Spelersbets kosten 2 credits per markt en zijn vooral zinvol bij de grote competities: bij kleinere wedstrijden heeft vaak maar één bookmaker ze, en dan is er geen eerlijke kans te berekenen.'+(x?' Al geladen: '+x.groups.map(g=>GN[g]||g).join(', ')+' om '+hm(new Date(x.at))+'.':'')+'</span></div>'+
+  '<div class="books">'+GROUPS.map(([k,n,c])=>'<label><input type="checkbox" data-mk="'+k+'"'+(sel.has(k)?' checked':'')+'>'+n+' <span class="note">(~'+c+')</span></label>').join('')+'</div>'+
+  '<div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" data-mkload="'+esc(m.ev.id)+'"'+(S.mkBusy||!sel.size?' disabled':'')+'>'+(S.mkBusy?'Laden…':'Laden (~'+cost+' credits)')+'</button>'+(S.mkMsg?'<span class="note" role="status">'+esc(S.mkMsg)+'</span>':'')+'</div></div>'+aiLoader(m);
+}
+function matchDetail(m){
+ let list=S.filt==='value'?m.picks.filter(isVal):m.picks;
+ const few=S.plFew&&S.plFew[m.ev.id];
+ let h='<div class="det1">'+infoBlock(m)+notesBlock(m)+'<div class="bar" style="margin:4px 0 12px"><span class="note">Blessures, vorm en opstellingen:</span><button class="btn alt" type="button" data-preview="'+esc(m.ev.id)+'" data-to="claude">Voorbeschouwing in Claude</button><button class="lb" type="button" data-preview="'+esc(m.ev.id)+'" data-to="chatgpt">of in ChatGPT</button></div><div class="bar" style="margin:-4px 0 12px"><span class="note">Alle bets van deze wedstrijd laten beoordelen:</span><button class="btn alt" type="button" data-mkai="" data-eid="'+esc(m.ev.id)+'" data-to="claude">Beoordeel in Claude</button><button class="lb" type="button" data-mkai="" data-eid="'+esc(m.ev.id)+'" data-to="chatgpt">of in ChatGPT</button></div>'+aiBack(m.ev.id,m.ev.id)+marketLoader(m)+(few?'<div class="warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>'+few+' spelersbet'+(few>1?'s hebben':' heeft')+' te weinig bookmakers (minder dan 3) voor een betrouwbare eerlijke kans. Die staan erbij met een <b>schatting</b> en tellen niet als value. Laat een AI ze beoordelen:</span><button class="btn alt" type="button" data-plai="'+esc(m.ev.id)+'" data-to="claude">Spelersbets in Claude</button><button class="lb" type="button" data-plai="'+esc(m.ev.id)+'" data-to="chatgpt">of in ChatGPT</button></div>':'')+'<div class="bar">'+chips('data-filt',S.filt,[['all','Alle bets ('+m.picks.length+')'],['value','Alleen value ('+m.picks.filter(isVal).length+')']],1)+
+  chips('data-dsort',S.dsort,[['market','Per markt'],['slim','Slimste'],['ev','Hoogste EV'],['p','Grootste kans']],1)+'</div>';
+ if(!list.length)return h+'<p class="note">Geen value-bets in deze wedstrijd bij een drempel van '+S.minEv+'%. Je kunt wel je eigen odds invullen bij “Alle bets”.</p></div>';
+ if(S.dsort!=='market'){const srt=[...list].sort(S.dsort==='p'?(a,b)=>b.p-a.p:S.dsort==='slim'?(a,b)=>b.g-a.g||(b.ev??-9)-(a.ev??-9):(a,b)=>(b.ev??-9)-(a.ev??-9));return h+pickTable(srt)+'</div>'}
+ const by={};for(const p of list)(by[p.mkey]||(by[p.mkey]=[])).push(p);
+ const keys=[...SECT.map(x=>x[0]).filter(k=>by[k]),...Object.keys(by).filter(k=>!SN[k])];
+ keys.forEach((k,i)=>{const ps=by[k].sort(/^player_/.test(k)?(a,b)=>b.p-a.p:inMarket),nv=ps.filter(isVal).length;
+  h+='<details class="mkt"'+(i<5||nv?' open':'')+'><summary><b>'+esc(SN[k]||k.replace(/_/g,' '))+'</b> <span class="note">'+ps.length+' bets'+(nv?' · </span><span class="won">'+nv+' value</span>':'</span>')+'</summary>'+pickTable(ps)+'<div class="bar" style="margin:6px 0 4px"><span class="note">Deze markt laten beoordelen:</span><button class="lb" type="button" data-mkai="'+esc(k)+'" data-eid="'+esc(m.ev.id)+'" data-to="claude">Claude</button><button class="lb" type="button" data-mkai="'+esc(k)+'" data-eid="'+esc(m.ev.id)+'" data-to="chatgpt">ChatGPT</button></div></details>'});
+ return h+'</div>';
+}
+function renderMatches(){
+ if(!A.matches.length)return loadPanel()+'<p class="empty">'+(S.ready?(S.admin?'Nog geen wedstrijden geladen voor vandaag. Kies hierboven de competities die je wilt zien.':'Er zijn vandaag nog geen odds geladen. Kijk later nog eens.'):'Odds laden…')+'</p>';
+ const byL={};for(const m of A.matches)(byL[m.ev.sport_key]||(byL[m.ev.sport_key]=[])).push(m);
+ const order=[...LEAGUES.map(l=>l[0]).filter(k=>byL[k]),...Object.keys(byL).filter(k=>!LNAME[k])];
+ let h=loadPanel()+'<div class="bar">'+chips('data-view',S.view,[['matches','Per wedstrijd'],['values','Alle value-bets op een rij']])+'</div>'+
+  '<div class="chips">'+[['all','Alle competities'],...order.map(k=>[k,LNAME[k]||k])].map(([k,n])=>'<button class="chip" data-league="'+esc(k)+'" aria-pressed="'+(S.league===k)+'">'+esc(n)+'</button>').join('')+'</div>';
+ const inL=m=>S.league==='all'||S.league===m.ev.sport_key;
+ if(S.view==='values'){
+  const allV=A.matches.filter(inL).flatMap(m=>m.picks.filter(isVal)),nG=allV.filter(isGok).length,vs=S.showGok?allV:allV.filter(p=>!isGok(p));
+  const f={slim:(a,b)=>b.g-a.g,ev:(a,b)=>b.ev-a.ev,p:(a,b)=>b.p-a.p,price:(a,b)=>a.price-b.price}[S.vsort];
+  h+='<div class="bar">'+chips('data-vsort',S.vsort,[['slim','Slimste'],['ev','Hoogste EV'],['p','Grootste kans'],['price','Laagste odds']],1)+'<span class="note">'+vs.length+' value-bets met EV ≥ '+S.minEv+'%'+(nG?' · <button class="lb" data-gok="1">'+(S.showGok?'Verberg':'Toon')+' '+nG+' gokken (odds boven '+odd(S.maxOdds)+')</button>':'')+'</span></div>';
+  return h+(vs.length?pickTable(vs.sort(f),true):'<p class="empty">Geen value-bets bij deze drempel.</p>')+note();
+ }
+ h+=bulkPanel()+'<div class="bar">'+chips('data-msort',S.msort,[['slim','Slimste bets'],['ev','Hoogste EV'],['n','Meeste value-bets'],['time','Aftrap']],1)+'<span class="note">★ = slim-score: EV gewogen tegen de kans dat het uitkomt. Bets boven odds '+odd(S.maxOdds)+' tellen als gok.</span></div>';
+ const cnt=m=>m.picks.filter(isSmart).length;
+ const f={slim:(a,b)=>(b.top?b.top.g:-1)-(a.top?a.top.g:-1),ev:(a,b)=>(b.top?b.top.ev:-9)-(a.top?a.top.ev:-9),n:(a,b)=>cnt(b)-cnt(a),time:(a,b)=>a.st-b.st}[S.msort];
+ for(const k of order){
+  if(S.league!=='all'&&S.league!==k)continue;
+  const list=byL[k].sort(f),nv=list.reduce((a,m)=>a+cnt(m),0);
+  h+='<section class="lg"><h2>'+esc(LNAME[k]||k)+' <small>'+list.length+' wedstrijden · '+nv+' value-bets</small></h2><div class="board">';
+  for(const m of list){
+   const o=S.open===m.ev.id,t=m.top,n=cnt(m),x=S.extra[m.ev.id];
+   h+='<button class="m" data-open="'+esc(m.ev.id)+'" aria-expanded="'+o+'"><span class="t num" style="font-size:18px">'+hm(m.st)+'</span><span class="teams">'+esc(m.ev.home_team)+' – '+esc(m.ev.away_team)+'<br><span class="note" style="font-weight:400">'+m.picks.length+' bets'+(x?' · alle markten':'')+'</span></span>'+
+    '<span class="pick">'+(n&&t?n+' slimme value · beste: <b>'+esc(t.label)+'</b> @ '+odd(t.price)+' ('+bt(t.book)+')'+smartHtml(t):m.gok?'Alleen gokken met hoge odds ('+m.gok+')':'Geen value boven '+S.minEv+'%')+'</span>'+(t?evBadge(t.ev):'<span></span>')+'</button>';
+   if(o)h+=matchDetail(m);
+  }
+  h+='</div></section>';
+ }
+ return h+note();
+}
+function note(){return '<p class="note">“Eerlijk” is de odds zonder bookmakermarge, berekend uit Pinnacle (gemarkeerd als schatting als het een gemiddelde van andere bookmakers is, of bij juiste eindstand). EV = odds × kans − 1. Staat jouw bookmaker er niet bij, zoals TOTO? Vul dan bij “Jouw odds” de odds uit je app in en je ziet direct de EV.</p>'}
+
+function renderBudget(){
+ const P=S.plan;
+ return '<div class="grid2"><form class="form" id="bform"><h2>Jouw dag</h2>'+
+ '<label>Budget voor vandaag (€)<input type="number" min="1" step="1" id="b_budget" value="'+P.budget+'"></label>'+
+ '<label>Gewenste uitbetaling als alles uitkomt (€)<input type="number" min="0" step="5" id="b_target" value="'+P.target+'"></label>'+
+ '<label>Profiel<select id="b_profile"><option value="cons">Voorzichtig: alleen odds tot 2,20</option><option value="bal">Gebalanceerd: odds tot 4,00</option><option value="risky">Risky: alle odds, ook underdogs</option></select></label>'+
+ '<label>Wat wil je graag? <span class="note">(optioneel, in gewone taal)</span><textarea id="b_wish" rows="3" placeholder="bijv. geen gelijkspel, alleen Eredivisie en Premier League, max 4 bets, liever veilig, niet op Ajax">'+esc(P.wish||'')+'</textarea></label>'+
+ '<label>Deel van budget voor de doel-combi: <span id="b_cv">'+P.combi+'%</span><input type="range" min="0" max="60" step="5" id="b_combi" value="'+P.combi+'"></label>'+
+ '<p class="note" style="margin:0">Losse bets krijgen een inzet naar kwart-Kelly: meer inzet waar de value groter is. De combi stapelt value-bets tot je doelbedrag binnen bereik is.</p></form><div id="bres"></div></div>';
+}
+// Wens in gewone taal ("geen gelijkspel, alleen Eredivisie, max 4 bets, liever veilig") omzetten naar filters.
+function parseWish(txt){
+ const t=' '+fold(txt||'').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,' ')+' ',W={got:[],noMk:new Set(),onlyMk:new Set()},neg=k=>new RegExp('\\b(geen|niet|zonder|behalve|g[e]?en)\\b[^.,;]{0,25}'+k).test(t);
+ if(!t.trim())return W;
+ const LGA=[['soccer_epl',['premier league','engeland','engelse']],['soccer_netherlands_eredivisie',['eredivisie','nederland','nederlandse']],['soccer_italy_serie_a',['serie a','italie','italiaanse']],['soccer_spain_la_liga',['la liga','spanje','spaanse']],['soccer_france_ligue_one',['ligue 1','frankrijk','franse']],['soccer_portugal_primeira_liga',['liga portugal','portugal','portugese']],['soccer_uefa_champs_league',['champions league','cl ']],['soccer_uefa_europa_league',['europa league','el ']],['soccer_uefa_europa_conference_league',['conference league','conference']]];
+ const inL=[],outL=[];
+ for(const [k,al] of LGA){const a=al.find(x=>t.includes(' '+x)||t.includes(x+' '));if(!a)continue;(neg(esR(a.trim()))?outL:inL).push(k)}
+ // "europa league" bevat geen "conference", maar "conference league" wel "league": geen probleem. "el"/"cl" alleen als los woord.
+ if(inL.length){W.leagues=new Set(inL);W.got.push('alleen '+inL.map(k=>LNAME[k]).join(', '))}
+ if(outL.length){W.noLeagues=new Set(outL);W.got.push('geen '+outL.map(k=>LNAME[k]).join(', '))}
+ const MK=[['draw',/gelijkspel|gelijk spel|\bdraw\b|\bx\b/,'gelijkspel'],['player',/speler|doelpuntenmaker|scorer/,'spelersbets'],['corners',/corner|hoekschop/,'corners'],['cards',/kaart/,'kaarten'],['goals',/goals|doelpunten|over\/under|over under|over-under/,'goals (over/under)'],['btts',/beide teams scoren|btts/,'beide teams scoren'],['h1',/1e helft|eerste helft|rust/,'1e helft'],['h2h',/\b1x2\b|winnaar|wie wint|uitslag/,'1X2'],['cs',/juiste (eind)?stand|correct score/,'juiste eindstand'],['boost',/boost/,'boosts']];
+ for(const [k,re,nl] of MK){const m=t.match(re);if(!m)continue;
+  if(neg(esR(m[0])))W.noMk.add(k),W.got.push('geen '+nl);
+  else if(new RegExp('\\b(alleen|enkel|vooral|only)\\b[^.,;]{0,25}'+esR(m[0])).test(t))W.onlyMk.add(k),W.got.push('alleen '+nl);}
+ let y;
+ if(y=t.match(/\b(?:max(?:imaal)?|hooguit|niet meer dan|tot)\s*(\d{1,2})\s*(?:losse\s*)?(?:bets|weddenschappen|wedstrijden)/)||t.match(/\b(\d{1,2})\s*(?:losse\s*)?bets\b/))W.maxBets=Math.min(20,+y[1]),W.got.push('max '+W.maxBets+' losse bets');
+ if(y=t.match(/\bodds\s*(?:van\s*)?(?:minstens|minimaal|boven|vanaf|hoger dan|>)\s*(\d+(?:\.\d+)?)/)||t.match(/\b(?:minstens|minimaal|vanaf)\s*odds\s*(?:van\s*)?(\d+(?:\.\d+)?)/))W.minOdds=+y[1],W.got.push('odds vanaf '+odd(W.minOdds));
+ if(y=t.match(/\bodds\s*(?:van\s*)?(?:max(?:imaal)?|onder|tot|hooguit|lager dan|<)\s*(\d+(?:\.\d+)?)/)||t.match(/\b(?:max(?:imaal)?|hooguit)\s*odds\s*(?:van\s*)?(\d+(?:\.\d+)?)/))W.maxOdds=+y[1],W.got.push('odds tot '+odd(W.maxOdds));
+ if(W.maxOdds==null&&/\b(veilig|zeker|voorzichtig|weinig risico|laag risico|safe|favoriet)/.test(t))W.maxOdds=2.2,W.got.push('veilig: odds tot 2,20');
+ else if(W.maxOdds==null&&/geen underdog/.test(t))W.maxOdds=3,W.got.push('geen underdogs: odds tot 3,00');
+ else if(W.maxOdds==null&&/\b(risico|risky|underdog|hoge odds|groot winnen|gokken)/.test(t)&&!/weinig risico|laag risico|geen risico/.test(t))W.maxOdds=99,W.got.push('risico mag: alle odds');
+ if(/geen combi|zonder combi|alleen losse|geen accu|geen parlay/.test(t))W.noCombi=true,W.got.push('geen combi');
+ else if(/(meer|grote|vooral|alleen)\s*(?:een\s*)?combi|hoge uitbetaling/.test(t))W.moreCombi=true,W.got.push('meer naar de combi');
+ if(/(vandaag|vanavond)\b/.test(t)&&/vanavond|na 18/.test(t))W.evening=true,W.got.push('alleen vanavond');
+ // Teams: "geen Ajax", "niet op PSV", "alleen AZ".
+ const men=findMentions(t),noE=new Set(),onlyE=new Set();
+ for(const m of men){const bf=t.slice(Math.max(0,m.pos-22),m.pos);
+  if(/\b(geen|niet|zonder|behalve)\b/.test(bf))noE.add(m.eid);else if(/\b(alleen|enkel|vooral)\b/.test(bf))onlyE.add(m.eid)}
+ const nm=id=>{const m=A.matches.find(x=>x.ev.id===id);return m?m.ev.home_team+' – '+m.ev.away_team:id};
+ if(noE.size)W.noE=noE,W.got.push('niet: '+[...noE].map(nm).join(', '));
+ if(onlyE.size)W.onlyE=onlyE,W.got.push('alleen: '+[...onlyE].map(nm).join(', '));
+ return W;
+}
+function wishOk(W,p){
+ const cat=/^player_/.test(p.mkey)?'player':/corners/.test(p.mkey)?'corners':/cards|booking/.test(p.mkey)?'cards':/^btts/.test(p.mkey)?'btts':/^correct_score/.test(p.mkey)?'cs':/^(totals|team_totals|alternate_totals)/.test(p.mkey)?'goals':/^h2h/.test(p.mkey)?'h2h':'other';
+ const isDraw=p.oname==='Draw',h1=/_h1$/.test(p.mkey);
+ if(W.leagues&&!W.leagues.has(p.sk||p.lg))return false;
+ if(W.noLeagues&&W.noLeagues.has(p.sk||p.lg))return false;
+ if(W.noE&&W.noE.has(p.eid))return false;
+ if(W.onlyE&&!W.onlyE.has(p.eid))return false;
+ if(W.noMk.has(cat)||(isDraw&&W.noMk.has('draw'))||(h1&&W.noMk.has('h1')))return false;
+ const only=[...W.onlyMk].filter(k=>k!=='boost');
+ if(only.length&&!only.some(k=>k===cat||(k==='draw'&&isDraw)||(k==='h1'&&h1)))return false;
+ if(W.minOdds&&p.price<W.minOdds)return false;
+ if(W.evening&&p.st&&new Date(p.st).getHours()<18)return false;
+ return true;
+}
+function calcBudget(){
+ const P=S.plan,budget=Math.max(0,+P.budget||0),target=Math.max(0,+P.target||0),W=parseWish(P.wish);
+ const lim=W.maxOdds||{cons:2.2,bal:4,risky:99}[P.profile];
+ const ok=p=>p.ev>=minE()&&p.price&&p.price<=lim&&wishOk(W,p);
+ const best={};if(!W.onlyMk.has('boost'))for(const p of A.all){if(!ok(p))continue;if(!best[p.eid]||p.ev>best[p.eid].ev)best[p.eid]=p}
+ const cand=Object.values(best).sort((a,b)=>b.ev-a.ev);
+ const out=$('#bres');
+ P.boosts=(P.boosts||[]).filter(b=>!b.ct||new Date(b.ct)>Date.now()-3*36e5);
+ const bo=W.noMk.has('boost')?[]:P.boosts.map((b,i)=>Object.assign({},b,{boost:true,idx:i,book:b.book||'boost'}));
+ P.lock=P.lock||{};
+ const wishHtml=P.wish&&P.wish.trim()?'<p class="note">'+(W.got.length?'Begrepen: '+W.got.map(g=>'<span class="chip sm" style="cursor:default">'+esc(g)+'</span>').join(' '):'Ik herkende niets in je wens. Probeer bijvoorbeeld “geen gelijkspel, alleen Eredivisie, max 4 bets, liever veilig”, of vraag het hieronder aan Claude of ChatGPT.')+'</p>':'';
+ if(!cand.length&&!bo.length){out.innerHTML=wishHtml+'<div class="card"><h3>Geen voorstel mogelijk</h3><p class="note">Er zijn vandaag geen bets die voldoen aan je profiel, je wens en de EV-drempel van '+S.minEv+'%. Overslaan is dan de beste bet.</p></div>'+budgetAI(P,W,[]);return}
+ const singles=[...bo,...cand.slice(0,W.maxBets||6)];
+ const ids=new Set(singles.map(p=>p.id));
+ // Vaste inzetten: wat je zelf invult blijft staan; de rest van het budget wordt opnieuw verdeeld.
+ for(const k of Object.keys(P.lock))if(k!=='combi'&&!ids.has(k))delete P.lock[k];
+ const combiOn=!W.noCombi&&(P.combi>0||P.lock.combi>0);
+ if(!combiOn)delete P.lock.combi;
+ const locked=Object.entries(P.lock).reduce((a,[k,v])=>a+(+v||0),0),free=Math.max(0,budget-locked);
+ const share=W.moreCombi?Math.max(P.combi,40):P.combi;
+ const stC=combiOn?(P.lock.combi!=null?+P.lock.combi:Math.round(free*share/100*2)/2):0;
+ const sb=Math.max(0,free-(P.lock.combi!=null?0:stC));
+ const open=singles.filter(p=>P.lock[p.id]==null);
+ const f=open.map(p=>Math.max(0,p.ev/(p.price-1))),sf=f.reduce((a,b)=>a+b,0)||1;
+ for(const p of singles)p.stake=P.lock[p.id]!=null?+P.lock[p.id]:0;
+ open.forEach((p,i)=>p.stake=f[i]>0&&sb>0?Math.max(.5,Math.round(sb*f[i]/sf*2)/2):0);
+ // Afronding: het verschil met het budget gaat naar de grootste automatische inzet.
+ {const auto=open.filter(p=>p.stake>0).sort((a,b)=>b.stake-a.stake);const diff=Math.round((Math.min(budget,locked+stC+sb)-singles.reduce((a,p)=>a+p.stake,0)-stC)*100)/100;if(auto.length&&locked<=budget&&auto[0].stake+diff>=.5)auto[0].stake=Math.round((auto[0].stake+diff)*100)/100}
+ const live=singles.filter(p=>p.stake>0);
+ const payS=live.reduce((a,p)=>a+p.stake*p.price,0),stS=live.reduce((a,p)=>a+p.stake,0);
+ let combi=null,note='';
+ if(combiOn&&stC>0){
+  const need=(target-payS)/stC;
+  const pool=Object.values(A.all.reduce((o,p)=>{if(p.ev>0&&p.price&&p.price<=Math.min(5,lim)&&wishOk(W,p)&&(!o[p.eid]||p.ev>o[p.eid].ev))o[p.eid]=p;return o},{})).sort((a,b)=>b.ev-a.ev);
+  if(need<=1.3&&P.lock.combi==null)note='Je doel wordt al gehaald met de losse bets; een combi is niet nodig.';
+  else{const legs=[];let prod=1;for(const p of pool){if(prod>=Math.max(need,1.5)||legs.length>=8)break;legs.push(p);prod*=p.price}
+   if(legs.length){combi={legs,stake:stC,odds:prod,p:legs.reduce((a,l)=>a*l.p,1)};
+    if(prod<need)note='Met de value-bets van vandaag komt de combi niet hoger dan '+odd(prod)+'. Je doel van '+eur(target)+' is alleen haalbaar met bets zonder value; verlaag je doel of verhoog je budget.'}}
+ }
+ const uniq={};live.forEach(p=>uniq[p.id]=p);if(combi)combi.legs.forEach(p=>uniq[p.id]=p);
+ const pAll=Object.values(uniq).reduce((a,p)=>a*p.p,1);
+ const payAll=payS+(combi?combi.stake*combi.odds:0),stake=stS+(combi?combi.stake:0);
+ const exp=live.reduce((a,p)=>a+p.stake*p.ev,0)+(combi?combi.stake*(combi.odds*combi.p-1):0);
+ const avgHit=live.length?live.reduce((a,p)=>a+p.p,0)/live.length:0;
+ const bad=bo.filter(b=>b.ev<=0),nLock=Object.keys(P.lock).length;
+ const stkIn=(id,v,lab)=>'<input class="my" inputmode="decimal" data-stk="'+esc(id)+'" value="'+String(Math.round(v*100)/100).replace('.',',')+'" aria-label="Inzet voor '+esc(lab)+'" style="width:76px'+(P.lock[id]!=null?';border-color:var(--val)':'')+'">'+(P.lock[id]!=null?'<br><span class="note">vast</span>':'');
+ out.innerHTML=wishHtml+'<div class="big"><div class="g"><b>'+eur(payAll)+'</b><span>uitbetaling als alles uitkomt</span></div><div class="o"><b>'+(pAll<.001?'<0,1%':pct(pAll))+'</b><span>kans dat alles uitkomt</span></div><div><b>'+(exp>=0?'+':'')+eur(exp)+'</b><span>verwachte winst over '+eur(stake)+' inzet</span></div></div>'+
+ '<p class="note">Totale inzet <b>'+eur(stake)+'</b> van je budget '+eur(budget)+'. Pas een inzet aan in de kolom Inzet: die blijft dan vast staan en de rest van je budget wordt automatisch over de andere bets verdeeld. Zet een inzet op 0 om een bet over te slaan.'+(nLock?' <button class="lb" type="button" id="b_unlock">Alles weer automatisch ('+nLock+' vast)</button>':'')+'</p>'+
+ (locked>budget?'<p class="warn">Je vaste inzetten ('+eur(locked)+') zijn hoger dan je budget ('+eur(budget)+'). Verhoog je budget of verlaag een inzet.</p>':'')+
+ '<div class="card"><h3>Losse bets ('+eur(stS)+')</h3><table class="stack"><thead><tr><th>Wedstrijd</th><th>Bet</th><th class="r">Odds</th><th class="r">Kans</th><th class="r">Inzet (€)</th><th class="r">Uitbetaling</th><th></th></tr></thead><tbody>'+
+ singles.map(p=>'<tr'+(p.stake>0?'':' style="opacity:.55"')+'><td>'+esc(p.match)+(p.boost?' <span class="v v-ok">boost</span>':'')+'</td><td>'+esc(p.label)+'<br><span class="note">'+(p.boost?esc(p.book):bt(p.book))+' · EV '+(p.ev>0?'+':'')+pct(p.ev)+(p.src==='ai'?' · AI-kans':'')+'</span></td><td class="r num">'+odd(p.price)+'</td><td class="r">'+pct(p.p,0)+'</td><td class="r">'+stkIn(p.id,p.stake,p.label)+'</td><td class="r num">'+eur(p.stake*p.price)+'</td><td class="r">'+
+  (p.boost?'<button class="lb" data-blog="'+p.idx+'" data-stake="'+p.stake+'">+ Log</button><br><button class="lb" style="margin-top:6px" data-bprm="'+p.idx+'" aria-label="Boost uit plan halen">✕</button>':'<button class="lb" data-log="'+esc(p.id)+'" data-stake="'+p.stake+'">+ Log</button>')+'</td></tr>').join('')+
+ '</tbody></table><p class="note">'+(live.length?'Gemiddeld valt '+pct(avgHit,0)+' van deze bets goed uit. ':'')+'De winst zit in de herhaling over weken, niet in één dag.</p></div>'+
+ (combi?'<div class="card"><h3>Doel-combi: '+combi.legs.length+' bets @ '+odd(combi.odds)+'</h3><table class="stack"><thead><tr><th>Wedstrijd</th><th>Bet</th><th class="r">Odds</th><th class="r">Kans</th></tr></thead><tbody>'+
+  combi.legs.map(p=>'<tr><td>'+esc(p.match)+'</td><td>'+esc(p.label)+' <span class="note">('+bt(p.book)+')</span></td><td class="r num">'+odd(p.price)+'</td><td class="r">'+pct(p.p,0)+'</td></tr>').join('')+
+  '</tbody></table><p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">Inzet '+stkIn('combi',combi.stake,'de combi')+' → <b>'+eur(combi.stake*combi.odds)+'</b> als alles raak is. Eerlijke kans daarop: <b>'+pct(combi.p)+'</b>, EV '+(combi.odds*combi.p-1>=0?'+':'')+pct(combi.odds*combi.p-1)+'.</p><p class="note">Let op: de bets staan soms bij verschillende bookmakers. Een combi moet bij één bookmaker, dus daar liggen de odds vaak iets lager.</p></div>':'')+
+ (bad.length?'<p class="warn">'+bad.length+' boost'+(bad.length>1?'s hebben':' heeft')+' geen value en krijg'+(bad.length>1?'en':'t')+' daarom geen automatische inzet. Haal '+(bad.length>1?'ze':'hem')+' weg met ✕ of vul zelf een inzet in.</p>':'')+(bo.length?'<p class="note">Let op: boosts hebben vaak een maximale inzet. Zet niet meer in dan de bookmaker toestaat.</p>':'')+
+ (note?'<p class="warn">'+esc(note)+'</p>':'')+budgetAI(P,W,singles);
+ S.planLast={singles,combi};
+}
+// Wens die de site niet snapt, of een second opinion: plan laten maken door Claude of ChatGPT.
+function budgetAI(P,W,singles){
+ S.budgetAIText=()=>{
+  const pool=A.all.filter(p=>p.ev!=null&&p.ev>0&&p.price).sort((a,b)=>b.g-a.g).slice(0,30);
+  return 'Help me met mijn budget voor sportweddenschappen vandaag. Budget: '+eur(P.budget)+'. Gewenste uitbetaling als alles uitkomt: '+eur(P.target)+'.\n'+
+   (P.wish&&P.wish.trim()?'Mijn wens: "'+P.wish.trim().slice(0,500)+'"\n':'')+
+   '\nMijn site berekent de eerlijke kans uit de odds van Pinnacle zonder marge; EV = odds × kans − 1. Dit zijn de bets met positieve EV:\n'+
+   pool.map(p=>'- ['+aiCode(p.id)+'] '+p.match+': '+p.label+' @ '+odd(p.price)+' ('+(A.titles[p.book]||p.book)+') · kans '+pct(p.p,0)+' · EV +'+pct(p.ev)).join('\n')+
+   ((P.boosts||[]).length?'\n\nBoosts die ik wil meenemen:\n'+P.boosts.map(b=>'- '+b.match+': '+b.label+' @ '+odd(b.price)+' · kans '+pct(b.p,0)).join('\n'):'')+
+   '\n\nMaak een plan dat past bij mijn wens: welke bets, hoeveel inzet per bet (samen niet meer dan mijn budget) en eventueel één combi. Leg kort uit waarom. Zoek actueel nieuws op als dat helpt. Antwoord kort in het Nederlands, met een tabel. Beloof geen winst.'+AIRET;};
+ return '<div class="note" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><span>Plan laten maken of checken:</span><button class="btn alt" type="button" data-budai="claude">In Claude</button><button class="lb" type="button" data-budai="chatgpt">of in ChatGPT</button></div>'+aiBack('budget');
+}
+
+
+// ---------- Boost plakken: tekst uit de app herkennen en doorrekenen
+const fold=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ß/g,'ss').replace(/[łđ]/g,c=>c==='ł'?'l':'d').replace(/ı/g,'i');
+const TSTOP=new Set(['fc','sc','ac','sk','afc','cf','cd','sv','vfb','vfl','tsg','fk','club','de','the','real','city','united','sporting','athletic','olympique','calcio','hotspur','and','al','as','us','ss','rc','rcd','ud','sd','ca','cfc','bk','if','ik','nk','gnk','hnk','pfc','fsv','bsc','ogc','losc','stade','racing','town','rovers','albion']);
+const TALIAS={munich:['munchen'],koln:['keulen'],cologne:['keulen'],milan:['milaan'],prague:['praag'],lisbon:['lissabon'],copenhagen:['kopenhagen'],manchester:['man'],tottenham:['spurs'],wolverhampton:['wolves'],monchengladbach:['gladbach'],internazionale:['inter'],napoli:['napels'],torino:['turijn'],sevilla:['sevilla'],brugge:['brugge'],belgrade:['belgrado'],bucharest:['boekarest'],athens:['athene'],moscow:['moskou'],warsaw:['warschau'],glasgow:['glasgow'],roma:['rome'],paris:['psg'],germain:['psg'],psv:['eindhoven']};
+const esR=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function teamToks(name){
+ const raw=String(name).split(/[\s\-'’.]+/).filter(Boolean);
+ const req=[],opt=[];
+ for(const w of raw){const f=fold(w).replace(/[^a-z0-9]/g,'');if(!f)continue;
+  const caps=/^[A-ZÀ-Ý]{2,4}$/.test(w);
+  if(TSTOP.has(f)&&!caps)opt.push(f);else if(f.length>=3||caps)req.push(f);
+  for(const a of TALIAS[f]||[])req.push(a)}
+ return {req:[...new Set(req)],opt:[...new Set(opt)]};
+}
+function findMentions(t){
+ const out=[];
+ for(const m of A.matches){const e=m.ev;
+  for(const [side,name] of [['home',e.home_team],['away',e.away_team]]){
+   const {req,opt}=teamToks(name);if(!req.length)continue;
+   const re=new RegExp('\\b(?:'+req.map(esR).join('|')+')\\b','g');
+   const hit=[...t.matchAll(re)];if(!hit.length)continue;
+   const score=new Set(hit.map(h=>h[0])).size+0.5*opt.filter(o=>new RegExp('\\b'+esR(o)+'\\b').test(t)).length;
+   for(const h of hit)out.push({eid:e.id,ev:e,side,team:name,pos:h.index,end:h.index+h[0].length,score});
+  }}
+ // Eén plek in de tekst hoort bij één team: houd de beste match.
+ out.sort((a,b)=>a.pos-b.pos||b.score-a.score);
+ const keep=[];for(const m of out){const o=keep.find(k=>m.pos<k.end&&k.pos<m.end);if(!o)keep.push(m);else if(m.score>o.score)keep[keep.indexOf(o)]=m}
+ // Zwakke matches op een los woord (bijv. "man") vallen weg als een ander team van die plek beter scoort.
+ return keep;
+}
+function parseBoost(text){
+ // Links uit de app (bijv. [AZ, NEC](https://sport.toto.nl/...)) zouden teamnamen in de URL opleveren: alleen de tekst houden.
+ text=String(text).replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ');
+ const t=' '+fold(text).replace(/(\d),(\d)/g,'$1.$2').replace(/-+>|=+>|[→➔➜»]/g,' → ').replace(/[–—]/g,'-').replace(/\s+/g,' ')+' ';
+ const men=findMentions(t),legs=[],used=[],notes=[];
+ const take=(a,b)=>used.push([a,b]);
+ const ctxEvent=pos=>{let best=null;for(const m of men){if(m.pos<=pos)best=m}return best||men.find(m=>m.pos>pos)||null};
+ const mentionAt=k=>men.find(m=>m.pos>=k&&m.pos<=k+1);
+ const h1=(a,b)=>!/beide helften|elke helft|allebei de helften|een helft|both halves|each half/.test(t)&&/\b(1e helft|eerste helft|rust|1st half|first half|halftime)\b/.test(t.slice(Math.max(0,a-30),b+30));
+ const add=(leg,a,b)=>{if(h1(a,b))leg.half=true;leg.pos=a;legs.push(leg);take(a,b)};
+ // Na een team: andere teams met "en/,/&" ervoor overslaan ("Bournemouth en Benfica winnen").
+ const tailAfter=m=>{let k=m.end;for(;;){const s=t.slice(k),c=s.match(/^\s*(?:,|&|\+|en|and)\s*/);if(!c)break;const n=mentionAt(k+c[0].length);if(!n)break;k=n.end}return t.slice(k)};
+ for(const m of men){
+  const after=tailAfter(m),before=t.slice(Math.max(0,m.pos-30),m.pos);
+  let x;
+  if(x=after.match(/^\s*(?:[+-]\d+(?:\.\d+)?\s*)?(?:\(?\s*)?(?:draw no bet|dnb|geld terug bij gelijk)/)){add({eid:m.eid,ev:m.ev,mkey:'draw_no_bet',name:m.team},m.pos,m.end);continue}
+  if(/(draw no bet|dnb|geld terug bij gelijk)\s*:?\s*$/.test(before)){add({eid:m.eid,ev:m.ev,mkey:'draw_no_bet',name:m.team},m.pos,m.end);continue}
+  if(x=after.match(/^\s*(?:handicap\s*)?\(?\s*([+-]\d+(?:\.\d+)?)\s*\)?/)){const a=m.end+after.indexOf(x[1]);add({eid:m.eid,ev:m.ev,mkey:'spreads',name:m.team,point:+x[1]},m.pos,a+x[1].length);continue}
+  if(/^\s*(?:of gelijk(?:spel)?|or draw|verliest niet|wint of speelt gelijk|niet verliest)\b/.test(after)){add({eid:m.eid,ev:m.ev,mkey:'double_chance',name:m.team+' or Draw'},m.pos,m.end);continue}
+  if(/^\s*(?:wint|winnen|wins)\s+(?:in\s+)?(?:beide|elke|allebei de|een|1)\s+helft/.test(after))continue;
+  if(/^\s*(?:wint|winnen|winst|zege|wins|to win|te winnen|winnaar|wint de wedstrijd)\b/.test(after)||/(?:winst|zege|overwinning)\s+(?:voor|van)?\s*$/.test(before)){add({eid:m.eid,ev:m.ev,mkey:'h2h',name:m.team},m.pos,m.end);continue}
+  if(x=after.match(/^\s*(?:scoort|scoren|maakt|maken|to score)\b\s*(?:minstens\s*)?(?:(\d+)\s*(?:\+|of meer)?(?=\s*(?:goals?|doelpunten|keer|$|\s))|meer dan\s*(\d+(?:\.\d+)?)|over\s*(\d+(?:\.\d+)?))?\s*(?:goals?|doelpunten|keer)?/)){
+   const n=x[1]?+x[1]-0.5:x[2]||x[3]?+(x[2]||x[3]):0.5;
+   add({eid:m.eid,ev:m.ev,mkey:'team_totals',name:'Over',point:n,desc:m.team},m.pos,m.end+x[0].length);continue}
+ }
+ // Helften: "AZ wint beide helften", "beide teams winnen een helft", "doelpunt in beide helften", "AZ scoort in beide helften".
+ const neg=/^\s*(nee|no)\b/.test(t);
+ if(/beide helften|elke helft|allebei de helften|both halves|each half|een helft/.test(t)&&men.length){
+  const evs=[...new Map(men.map(m=>[m.eid,m])).values()];
+  for(const e0 of evs){
+   const ms=men.filter(m=>m.eid===e0.eid),sides=[...new Set(ms.map(m=>m.side))],team=s=>s==='home'?e0.ev.home_team:e0.ev.away_team;
+   let leg=null;
+   if(/(beide teams|allebei|elk team|ieder team) (winnen|wint) (een|1) helft|each team (to )?win a half/.test(t))leg={hk:'each'};
+   else if(/(doelpunt|goal|gescoord)\w* in (beide|elke) helft|beide helften (een )?doelpunt|over 0\.5 (in|beide) helften/.test(t))leg={hk:'goal'};
+   else if(/scoor\w* in (beide|elke) helft|scoort beide helften/.test(t))leg=sides.length===1?{hk:'tscore',side:sides[0]}:{hk:'goal'};
+   else if(/(win\w*|wint) (in )?(beide|elke|allebei de) helften?|both halves/.test(t))
+    leg=sides.length===1?{hk:'wbh',side:sides[0]}:{hk:'wbh',alts:['home','away','each']};
+   if(!leg)continue;
+   add(Object.assign(leg,{eid:e0.eid,ev:e0.ev,mkey:'halves',neg,team:leg.side?team(leg.side):null}),e0.pos,e0.end);
+  }
+ }
+ // Groepsboosts over meerdere wedstrijden: "scoren allen", "winnen allemaal", "beide teams scoren in alle wedstrijden".
+ const teams=[...new Map(men.map(m=>[m.eid+'|'+m.side,m])).values()];
+ if(teams.length){
+  let x;
+  // "Teams over 1.5 goals: Ajax, Twente & Lyon", "allen over 0,5 goals", "scoren allemaal 2+ goals": teamtotaal voor elk genoemd team.
+  if(teams.length>=2&&(x=t.match(/\b(?:teams?|allen|allemaal|alle teams|elk team|ieder team|elk|ieder)\s+(?:(over|meer dan|boven|onder|under|minder dan)\s*(\d+(?:\.\d+)?)|(?:minstens|minimaal)\s*(\d+)|(\d+)\s*\+)\s*(?:goals?|doelpunten)?/)||t.match(/\b(?:scoren|maken)\s+(?:allen|allemaal|elk|ieder)\s+(?:(over|meer dan)\s*(\d+(?:\.\d+)?)|(?:minstens|minimaal)\s*(\d+)|(\d+)\s*\+)\s*(?:goals?|doelpunten)/))){
+   const under=/onder|under|minder/.test(x[1]||''),pt=x[2]!=null?(+x[2]%1?+x[2]:+x[2]+(under?-.5:.5)):(+(x[3]||x[4])-.5);
+   take(x.index,x.index+x[0].length);
+   for(const m of teams)add({eid:m.eid,ev:m.ev,mkey:'team_totals',name:under?'Under':'Over',point:pt,desc:m.team},m.pos,m.end);
+   var tot=true;
+  }
+  if(!tot&&(x=t.match(/\b(?:scoren (?:allen|allemaal|alle(?: \w+)?|elk)|(?:allen|allemaal|alle teams|elk team|ieder team) scoren|scoort elk team|ieder team scoort|all(?: teams)? to score)\b/)))
+   for(const m of teams)add({eid:m.eid,ev:m.ev,mkey:'team_totals',name:'Over',point:0.5,desc:m.team},m.pos,m.end);
+  if(x=t.match(/\b(?:winnen (?:allen|allemaal|alle(?: \w+)?)|(?:allen|allemaal|alle teams) winnen|all to win)\b/))
+   for(const m of teams)add({eid:m.eid,ev:m.ev,mkey:'h2h',name:m.team},m.pos,m.end);
+  if(x=t.match(/\b(?:beide teams scoren|btts) (?:in )?(?:alle|beide|elke) wedstrijd(?:en)?\b/))
+   for(const m of [...new Map(men.map(m=>[m.eid,m])).values()])add({eid:m.eid,ev:m.ev,mkey:'btts',name:'Yes'},m.pos,m.end);
+ }
+ // Spelers: namen uit de geladen spelersodds. Werkt ook met een lijst ("D. Klaassen, T. Chery, S. Orjasaeter") en een groepszin ("allen scoort OF assist").
+ const plist=[...new Map(A.all.filter(p=>/^player_/.test(p.mkey)).map(p=>[p.eid+'|'+p.desc,p])).values()];
+ const plLeg=(af,bf)=>{let y;
+  if(/^\s*(?:scoort|scoren|maakt|maken)\s+(?:als eerste|het eerste doelpunt|de 1-0)/.test(af)||/eerste doelpuntenmaker\s*:?\s*$/.test(bf))return {mkey:'player_first_goal_scorer',name:'Yes'};
+  if(/^\s*(?:scoort|scoren) of (?:geeft |geven )?(?:een )?assist|^\s*doelpunt of assist|^\s*score or assist/.test(af))return {mkey:'player_to_score_or_assist',name:'Yes'};
+  if(y=af.match(/^\s*(?:heeft\s*|hebben\s*|minstens\s*)?(\d+)?\s*\+?\s*(?:of meer\s*)?schot(?:en)? op (?:doel|goal)/))return {mkey:'player_shots_on_target',name:'Over',point:(y[1]?+y[1]:1)-0.5};
+  if(/^\s*(?:geeft|geven) (?:een )?assist|^\s*assist/.test(af))return {mkey:'player_assists',name:'Over',point:0.5};
+  if(/^\s*(?:krijgt|krijgen|pakt|pakken)\s+(?:een\s+)?(?:gele\s+)?kaart/.test(af))return {mkey:'player_to_receive_card',name:'Yes'};
+  if(/^\s*(?:scoort|scoren|maakt een doelpunt|to score|doelpunt)/.test(af)||/(doelpuntenmaker|scoort)\s*:?\s*$/.test(bf))return {mkey:'player_goal_scorer_anytime',name:'Yes'};
+  return null};
+ // Groepszin: "allen scoort of assist", "scoren allemaal", "alle drie scoren". Geldt voor elke genoemde speler.
+ const gm_=t.match(/\b(?:allen|allemaal|allebei|beiden|alle (?:twee|drie|vier|vijf|spelers)|ieder|elk)\b(.{0,40})/),grp=gm_?plLeg(gm_[1],''):null;
+ const phI=t.search(/(\d+\s*\+\s*|minstens\s*\d*\s*)?schot(en)? op (doel|goal)|\b(scoort|scoren) of (geeft |geven )?(een )?assist|\bdoelpuntenmaker\b|\b(scoort|scoren)\b|\b(geeft|geven) (een )?assist|\b(krijgt|krijgen) (een )?(gele )?kaart/),anyPh=phI>=0?plLeg(t.slice(phI,phI+60),''):null;
+ const both=/beide helften|elke helft|allebei de helften|both halves|each half/.test(t);
+ const plHits=[];
+ for(const pp of plist){
+  const parts=fold(pp.desc).split(/[\s\-'.]+/).filter(w=>w.length>=3),last=parts[parts.length-1];if(!last)continue;
+  for(const x of t.matchAll(new RegExp('\\b'+esR(last)+'\\b','g'))){
+   const a=x.index,b=a+x[0].length;if(used.some(([u,v])=>a<v&&u<b))continue;
+   // Voorletter moet kloppen als die er staat ("D. Klaassen").
+   const ini=t.slice(Math.max(0,a-4),a).match(/\b([a-z])\.?\s*$/);if(ini&&parts.length>1&&parts[0][0]!==ini[1])continue;
+   // Bij een rij namen ("Klaassen, Chery en Proper scoren") geldt de zin na de laatste naam voor allemaal.
+   const rest=t.slice(b).replace(/^(?:\s*(?:,|&|\+|\ben\b|\band\b)\s*(?:[a-z]\.\s*)?[a-zà-ɏ'-]{3,}(?:\s+(?!scor|geven|krijg|hebben|maken|allebei|allemaal|beiden)[a-zà-ɏ'-]{3,})?(?=\s*(?:,|&|\+|\ben\b|\band\b|scoren|scoort|geven|krijgen|hebben|maken|allebei|allemaal|beiden)))*/,'').replace(/^\s*(?:allebei|allemaal|beiden)\b/,'');
+   const leg=plLeg(rest.slice(0,45),t.slice(Math.max(0,a-35),a))||(grp&&Object.assign({},grp))||(anyPh&&Object.assign({},anyPh));
+   if(leg&&both&&(leg.mkey==='player_shots_on_target'||leg.mkey==='player_goal_scorer_anytime'))leg.both=true;
+   const ev=A.matches.find(m=>m.ev.id===pp.eid).ev;plHits.push(pp.desc);
+   if(!leg)continue;
+   add(Object.assign(leg,{eid:pp.eid,ev,player:pp.desc}),a,b);
+  }
+ }
+ // Namen met voorletter die we niet in de geladen spelersodds vinden.
+ const unknownPl=[...String(text).matchAll(/\b([A-Z])\.\s*([A-ZÀ-Ý][\p{L}'’-]+(?:\s+[A-ZÀ-Ý][\p{L}'’-]+)?)/gu)].map(x=>x[1]+'. '+x[2]).filter(n=>!plHits.some(d=>fold(d).includes(fold(n.split(' ').pop()))));
+ if(anyPh)for(const ln of String(text).split(/\r?\n/)){const x=ln.trim();if(!/^[A-ZÀ-Ý][\p{L}'’.-]{2,}(?:\s+[A-ZÀ-Ý][\p{L}'’.-]{2,}){0,2}$/u.test(x)||/^(JA|NEE|Kans|Boost|Odds|Inzet|Winst)\b/i.test(x))continue;if(findMentions(' '+fold(x)+' ').length)continue;if(plHits.some(d=>fold(d).includes(fold(x.split(/\s+/).pop()))))continue;if(!unknownPl.includes(x))unknownPl.push(x)}
+ const evGuess=men.length?men[0].ev:null,phLab=anyPh?plLabel({mkey:anyPh.mkey,player:'',name:anyPh.name,point:anyPh.point}).trim()+(both&&/schot|scoort/.test(plLabel({mkey:anyPh.mkey,player:'',name:anyPh.name,point:anyPh.point}))?' in beide helften':''):'';
+ if(unknownPl.length&&anyPh)notes.push('Herkend: '+unknownPl.join(', ')+' – '+phLab+(evGuess?' ('+evGuess.home_team+' – '+evGuess.away_team+')':'')+'. Voor '+(unknownPl.length>1?'deze spelers':'deze speler')+' zijn nog geen spelersodds geladen. Laad bij de wedstrijd onder Meer markten de groep “'+(/shots|assist|card|or_assist/.test(anyPh.mkey)?'Spelers':'Doelpuntenmakers')+'” (gratis met AI kan ook), of laat de boost hieronder beoordelen door Claude of ChatGPT.');
+ else if(unknownPl.length)notes.push('Spelers niet gevonden in de geladen spelersodds: '+unknownPl.join(', ')+'. Laad bij hun wedstrijd (Wedstrijden → openklappen → Meer markten) de groep “Doelpuntenmakers” en, voor assists of schoten, “Spelers”.');
+ // Totalen: over/under N goals/corners/kaarten, of "3+ goals". Met een team ervoor wordt het een teamtotaal.
+ for(const x of t.matchAll(/\b(over|meer dan|boven|under|onder|minder dan)\s*(\d+(?:\.\d+)?)\s*(goals?|doelpunten|corners?|hoekschoppen|kaarten|gele kaarten)?|\b(\d+)\s*\+\s*(goals?|doelpunten|corners?|hoekschoppen|kaarten)/g)){
+  const a=x.index,b=a+x[0].length;if(used.some(([u,v])=>a<v&&u<b))continue;
+  const over=x[4]?true:/^(over|meer dan|boven)$/.test(x[1]),pt=x[4]?+x[4]-0.5:+x[2],unit=x[3]||x[5]||'';
+  const sfx=/corner|hoek/.test(unit)?'_corners':/kaart/.test(unit)?'_cards':'';
+  const tm=men.filter(m=>m.end<=a&&/^\s*(?:scoort|maakt|scoren|maken)\s*(?:minstens\s*)?$/.test(t.slice(m.end,a))).pop();
+  const c=tm||ctxEvent(a);if(!c){notes.push('Geen wedstrijd gevonden bij “'+x[0].trim()+'”.');continue}
+  add(tm?{eid:c.eid,ev:c.ev,mkey:'team_totals'+sfx,name:over?'Over':'Under',point:pt,desc:c.team}:{eid:c.eid,ev:c.ev,mkey:'totals'+sfx,name:over?'Over':'Under',point:pt},a,b);
+ }
+ for(const x of t.matchAll(/\b(beide (?:teams|ploegen) scoren|allebei scoren|btts|both teams to score)\b\s*:?\s*(nee|niet|no)?/g)){
+  const c=ctxEvent(x.index);if(!c)continue;add({eid:c.eid,ev:c.ev,mkey:'btts',name:x[2]?'No':'Yes'},x.index,x.index+x[0].length)}
+ for(const x of t.matchAll(/\b(gelijkspel|gelijk spel|remise|draw|eindigt gelijk|speelt gelijk|spelen gelijk)\b/g)){
+  const a=x.index;if(used.some(([u,v])=>a<v&&u<a+x[0].length))continue;if(/(of|or|wint)\s*$/.test(t.slice(Math.max(0,a-6),a)))continue;
+  const c=ctxEvent(a);if(!c)continue;add({eid:c.eid,ev:c.ev,mkey:'h2h',name:'Draw'},a,a+x[0].length)}
+ for(const x of t.matchAll(/\b(?:uitslag|eindstand|correct score|exacte score|juiste score)\s*:?\s*(\d{1,2})\s*-\s*(\d{1,2})\b/g)){
+  const c=ctxEvent(x.index);if(!c)continue;add({eid:c.eid,ev:c.ev,mkey:'correct_score',cs:[+x[1],+x[2]]},x.index,x.index+x[0].length)}
+ // Odds: getallen die niet bij een markt horen. De laatste is de geboostte odds, de vorige (lagere) de oude.
+ const cands=[];
+ for(const x of t.matchAll(/(@|odds|naar|nu|→|van|was|boost)?\s*(\d{1,3}(?:\.\d{1,2})?)(?![\d.+])/g)){
+  const a=x.index+x[0].length-x[2].length,b=a+x[2].length;if(used.some(([u,v])=>a<v&&u<b))continue;
+  if(/\d\s*[-:]\s*$/.test(t.slice(Math.max(0,a-3),a))||/^\s*-\s*\d/.test(t.slice(b,b+3)))continue;
+  const v=+x[2];if(!(v>=1.01&&v<=1000))continue;if(!x[2].includes('.')&&!x[1])continue;cands.push(v)}
+ const boosted=cands.length?cands[cands.length-1]:null,orig=cands.length>1&&cands[cands.length-2]<boosted?cands[cands.length-2]:null;
+ legs.sort((a,b)=>a.pos-b.pos);
+ const seen=new Set(),uniq=legs.filter(l=>{const k=[l.eid,l.mkey,l.name,l.point,l.desc,l.half,l.player].join('|');if(seen.has(k))return false;seen.add(k);return true}).filter((l,_,all)=>!(l.mkey==='team_totals'&&l.name==='Over'&&all.some(o=>o!==l&&o.mkey==='team_totals'&&o.name==='Over'&&o.eid===l.eid&&o.desc===l.desc&&o.point>l.point)));
+ if(!unknownPl.length&&!uniq.some(l=>l.player)&&/\b(scoort op elk moment|doelpuntenmaker|anytime|assist|schoten|shots)\b/.test(t))notes.push(plist.length?'Geen speler herkend. Schrijf de achternaam zoals bij de wedstrijd onder “Doelpuntenmaker”.':'Voor spelersbets moet je eerst bij de wedstrijd de doelpuntenmakers of spelersmarkten laden (Meer markten).');
+ return {legs:uniq.map(l=>bothHalvesPl(resolveLeg(Object.assign(l,{orig,boosted})))),boosted,orig,notes,teams:men.length+plHits.length,players:unknownPl.length};
+}
+// Speler "in beide helften" (bijv. 1+ schot op doel): de wedstrijdkans omzetten naar een tempo en verdelen over de helften (45% / 55%).
+function bothHalvesPl(l){
+ if(!l.both)return l;
+ const lab=(l.label||'')+(/beide helften/.test(l.label||'')?'':' in beide helften');
+ if(!l.pick)return Object.assign({},l,{label:lab});
+ const lam=-Math.log(1-Math.min(.995,l.pick.p)),p=(1-Math.exp(-.45*lam))*(1-Math.exp(-.55*lam));
+ return Object.assign({},l,{label:lab,pick:Object.assign({},l.pick,{p,id:null,src:'model',label:lab})});
+}
+function resolveLeg(l){
+ const H=l.ev.home_team;let mk=l.mkey;
+ if(l.half)mk=mk==='h2h'?'h2h_3_way_h1':mk+'_h1';
+ const ps=A.all.filter(p=>p.eid===l.eid&&p.mkey===mk);
+ let pick=null;
+ if(l.player)pick=ps.find(p=>p.desc===l.player&&(p.oname===l.name||(l.name==='Over'&&p.oname==='Yes')||(l.name==='Yes'&&p.oname==='Over'))&&(l.point==null||p.point==null||p.point===l.point));
+ else if(mk.startsWith('double_chance'))pick=ps.find(p=>p.oname.includes(l.name.replace(' or Draw',''))&&p.oname.includes('Draw'));
+ else if(mk.startsWith('correct_score'))pick=ps.find(p=>{const pr=p.oname.split('|').map(s=>{const i=s.lastIndexOf(':');return [s.slice(0,i),+s.slice(i+1)]});const h=pr.find(z=>z[0]===H),a=pr.find(z=>z!==h);return h&&a&&h[1]===l.cs[0]&&a[1]===l.cs[1]});
+ else pick=ps.find(p=>p.oname===l.name&&(l.point==null||p.point===l.point)&&(!l.desc||p.desc===l.desc));
+ if(l.mkey==='halves'){
+  const hp=halvesP(l);if(!hp)return Object.assign({},l,{pick:null,label:halvesLabel(l),why:'Geen 1X2-odds voor deze wedstrijd.'});
+  const opts=(l.alts||[l.side||null]).map(a=>{const k=a==='each'?'each':l.hk,sd=a==='each'?null:a;let p=hp.one(k,sd);if(l.neg)p=1-p;return {alt:a,p,label:halvesLabel(l,a)}});
+  let ch=0;const ref=l.orig||l.boosted;
+  if(opts.length>1&&ref){const tgt=Math.log((l.orig?l.orig*1.08:l.boosted)),d=o=>Math.abs(Math.log(1/o.p)-tgt);ch=opts.reduce((b,o,i)=>d(o)<d(opts[b])?i:b,0)}
+  if(opts.length>1&&S.bpAlt!=null&&opts[S.bpAlt])ch=S.bpAlt;
+  const o=opts[ch];
+  return Object.assign({},l,{pick:{p:o.p,label:o.label,src:'model',eid:l.eid,mkey:'halves'},label:o.label,alts:opts.length>1?opts:null,altIdx:ch,why:''});
+ }
+ // Niet geladen goalmarkt (bijv. "AZ scoort")? Dan uitrekenen met het goalmodel uit 1X2 en over/under 2,5.
+ if(!pick&&!l.player&&/^(team_totals|totals|btts|double_chance|correct_score)$/.test(l.mkey)){
+  const gm=goalModel(l.eid,!!l.half),f=gm&&legTest(Object.assign({},l,{mkey:mk}),gm.ev);
+  if(f){let p=0;for(let i=0;i<11;i++)for(let j=0;j<11;j++)if(f(i,j))p+=gm.M[i][j];
+   if(p>0&&p<1)pick={p,label:legText(l),src:'model',eid:l.eid,mkey:mk}}
+ }
+ const what=(l.player?'spelers ('+l.player+')':MK_NL[l.mkey]||l.mkey)+(l.half?' (1e helft)':'');
+ return Object.assign({},l,{mkey:mk,pick,label:pick?pick.label:legText(l),why:pick?'':ps.length?'Deze lijn staat niet in de geladen odds.':'Markt “'+what+'” is voor deze wedstrijd niet geladen.'});
+}
+const MK_NL={h2h:'1X2',double_chance:'dubbele kans',draw_no_bet:'draw no bet',btts:'beide teams scoren',totals:'aantal goals',team_totals:'goals per team',spreads:'handicap',totals_corners:'corners',totals_cards:'kaarten',team_totals_corners:'corners per team',correct_score:'juiste eindstand'};
+function legText(l){
+ const u=/corners/.test(l.mkey)?' corners':/cards/.test(l.mkey)?' kaarten':' goals';
+ if(l.mkey==='h2h')return l.name==='Draw'?'Gelijkspel':l.name+' wint';
+ if(l.mkey==='double_chance')return l.name.replace(' or Draw','')+' of gelijk';
+ if(l.mkey==='draw_no_bet')return l.name+' wint (draw no bet)';
+ if(l.mkey==='btts')return 'Beide teams scoren: '+(l.name==='Yes'?'ja':'nee');
+ if(l.player)return plLabel({mkey:l.mkey,player:l.player,name:l.name,point:l.point});
+ if(/^team_totals/.test(l.mkey))return l.desc+' '+(l.name==='Over'?'over ':'under ')+fp(l.point)+u;
+ if(/^totals/.test(l.mkey))return (l.name==='Over'?'Over ':'Under ')+fp(l.point)+u;
+ if(l.mkey==='spreads')return l.name+' '+(l.point>0?'+':'')+fp(l.point);
+ if(l.mkey==='correct_score')return 'Eindstand '+l.cs[0]+'-'+l.cs[1];
+ return l.mkey;
+}
+// Poisson-model per wedstrijd, afgestemd op de eerlijke kansen voor thuis, uit en over 2,5. Alleen voor combi's binnen één wedstrijd.
+const pmf=(l,k)=>{let r=Math.exp(-l);for(let i=1;i<=k;i++)r*=l/i;return r};
+const GM={};
+function goalModel(eid,half,ps0,ev0){
+ const sfx=half?'_h1':'',ps=ps0||A.all.filter(p=>p.eid===eid);
+ const ev=ev0||A.matches.find(m=>m.ev.id===eid).ev;
+ const g=(mk,f)=>{const p=ps.find(q=>q.mkey===mk&&f(q));return p?p.p:null};
+ const pH=g(half?'h2h_3_way_h1':'h2h',q=>q.oname===ev.home_team),pA=g(half?'h2h_3_way_h1':'h2h',q=>q.oname===ev.away_team),tl=ps.filter(q=>q.mkey==='totals'+sfx&&q.oname==='Over'&&Math.abs(q.point%1-0.5)<1e-9).sort((x,y)=>Math.abs(x.p-.5)-Math.abs(y.p-.5))[0],pO=tl?tl.p:null,L=tl?tl.point:(half?1.5:2.5);
+ if(pH==null||pA==null)return null;
+ const ck=eid+'|'+half+'|'+pH+'|'+pA+'|'+pO+'|'+L;if(GM[ck])return GM[ck];
+ const N=11,mat=(lh,la)=>{const a=[...Array(N)].map((_,i)=>pmf(lh,i)),b=[...Array(N)].map((_,j)=>pmf(la,j));return a.map(x=>b.map(y=>x*y))};
+ let best=null;
+ for(let lh=.1;lh<=4;lh+=.05)for(let la=.1;la<=4;la+=.05){const M=mat(lh,la);let h=0,a=0,o=0;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const v=M[i][j];if(i>j)h+=v;else if(j>i)a+=v;if(i+j>L)o+=v}
+  const err=(h-pH)**2+(a-pA)**2+(pO!=null?(o-pO)**2:0);if(!best||err<best.err)best={err,lh,la}}
+ return GM[ck]={M:mat(best.lh,best.la),ev,lh:best.lh,la:best.la};
+}
+// Twee helften als losse Poisson-delen. Met geladen 1e-helftmarkten gebruiken we die, anders de gebruikelijke verdeling 45% / 55%.
+function halfProbs(eid){
+ const g=goalModel(eid,false);if(!g)return null;
+ const g1=goalModel(eid,true);let h1=g1?g1.lh:.45*g.lh,a1=g1?g1.la:.45*g.la;
+ h1=Math.min(h1,g.lh*.8);a1=Math.min(a1,g.la*.8);const h2=g.lh-h1,a2=g.la-a1;
+ const res=(lh,la)=>{let H=0,D=0,A_=0,Z=0;for(let i=0;i<11;i++)for(let j=0;j<11;j++){const v=pmf(lh,i)*pmf(la,j);if(i>j)H+=v;else if(i<j)A_+=v;else D+=v;if(i+j===0)Z+=v}return {H,D,A:A_,Z}};
+ return {f:res(h1,a1),s:res(h2,a2),h1,a1,h2,a2,model:!!g1};
+}
+function halvesP(l){
+ const q=halfProbs(l.eid);if(!q)return null;const {f,s}=q;
+ const one=(hk,side)=>hk==='wbh'?(side==='home'?f.H*s.H:f.A*s.A):hk==='each'?f.H*s.A+f.A*s.H:hk==='goal'?(1-f.Z)*(1-s.Z):hk==='tscore'?(1-Math.exp(-(side==='home'?q.h1:q.a1)))*(1-Math.exp(-(side==='home'?q.h2:q.a2))):null;
+ return {one,model:q.model};
+}
+function halvesLabel(l,alt){
+ const T=s=>s==='home'?l.ev.home_team:l.ev.away_team,hk=l.hk,side=alt&&alt!=='each'?alt:l.side,k=alt==='each'?'each':hk;
+ const base=k==='wbh'?T(side)+' wint beide helften':k==='each'?'Beide teams winnen een helft':k==='goal'?'Doelpunt in beide helften':T(side)+' scoort in beide helften';
+ return (l.neg?'NEE: ':'')+base;
+}
+// Geeft per uitslag (i,j) of het onderdeel wint; null als het geen zuivere goalmarkt is.
+function legTest(l,ev){
+ const H=ev.home_team,isH=n=>n===H,mk=l.mkey.replace(/_h1$/,'').replace(/_3_way$/,'');
+ if(/corners|cards/.test(mk)||mk==='draw_no_bet')return null;
+ if(mk==='h2h')return l.name==='Draw'?(i,j)=>i===j:isH(l.name)?(i,j)=>i>j:(i,j)=>j>i;
+ if(mk==='double_chance'){const tm=l.name.replace(' or Draw','');return isH(tm)?(i,j)=>i>=j:(i,j)=>j>=i}
+ if(mk==='btts')return l.name==='Yes'?(i,j)=>i>0&&j>0:(i,j)=>!(i>0&&j>0);
+ if(l.point!=null&&Math.abs(l.point*2-Math.round(l.point*2))>1e-9)return null; // kwartlijnen niet
+ if(mk==='totals')return l.name==='Over'?(i,j)=>i+j>l.point:(i,j)=>i+j<l.point;
+ if(mk==='team_totals'){const h=isH(l.desc);return l.name==='Over'?(i,j)=>(h?i:j)>l.point:(i,j)=>(h?i:j)<l.point}
+ if(mk==='spreads'){if(!Number.isInteger(l.point*2)||Number.isInteger(l.point))return null;const h=isH(l.name);return (i,j)=>(h?i-j:j-i)+l.point>0}
+ if(mk==='correct_score')return (i,j)=>i===l.cs[0]&&j===l.cs[1];
+ return null;
+}
+function boostProb(legs){
+ const by={};for(const l of legs)(by[l.eid]||(by[l.eid]=[])).push(l);
+ let p=1,how='exact',warn=[];
+ for(const [eid,ls] of Object.entries(by)){
+  if(ls.length===1){p*=ls[0].pick.p;continue}
+  const half=ls.every(l=>/_h1$/.test(l.mkey)),full=ls.every(l=>!/_h1$/.test(l.mkey));
+  const gm=(half||full)?goalModel(eid,half):null,tests=gm?ls.map(l=>legTest(l,gm.ev)):[];
+  if(gm&&tests.every(Boolean)){
+   let joint=0;const marg=ls.map(()=>0);
+   for(let i=0;i<11;i++)for(let j=0;j<11;j++){const v=gm.M[i][j],ok=tests.map(f=>f(i,j));ok.forEach((b,k)=>{if(b)marg[k]+=v});if(ok.every(Boolean))joint+=v}
+   // Model-uitkomst bijstellen met de echte marktkansen van de losse onderdelen.
+   let pj=joint*ls.reduce((a,l,k)=>a*(marg[k]>0?l.pick.p/marg[k]:1),1);
+   pj=Math.min(pj,...ls.map(l=>l.pick.p));p*=pj;if(how==='exact')how='model';
+  }else{p*=ls.reduce((a,l)=>a*l.pick.p,1);how='ruw';warn.push('Onderdelen uit '+ls[0].ev.home_team+' – '+ls[0].ev.away_team+' hangen samen en zijn niet met het goalmodel te combineren (bijv. spelersbets, corners of kaarten). De kans is een ruwe schatting.')}
+ }
+ return {p,how,warn};
+}
+function renderBoostPaste(){
+ const txt=S.bp||'',book=S.bpBook||'';
+ return '<div class="grid2"><div class="form"><h2>Boost plakken</h2><p class="note" style="margin:0">Kopieer de boost uit de app van TOTO, BetCity of een andere bookmaker en plak hem hier. De site zoekt de wedstrijd en de markt erbij en rekent uit of de boost value heeft.</p>'+
+  '<label>Boosttekst<textarea id="bp_txt" rows="4" placeholder="bijv. Superboost: AZ wint en beide teams scoren. Was 4,20 nu 5,00" style="width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">'+esc(txt)+'</textarea></label>'+
+  '<label>Bookmaker<select id="bp_book">'+['','TOTO','BetCity','Unibet','Holland Casino','Jack’s','bet365','BetMGM','Vbet','Bingoal','711','Circus','ZEbet','Anders'].map(b=>'<option'+(b===book?' selected':'')+' value="'+esc(b)+'">'+(b||'Kies (optioneel)')+'</option>').join('')+'</select></label>'+
+  '<label>Geboostte odds (als de site ze niet goed herkent)<input type="text" inputmode="decimal" id="bp_odds" value="'+esc(S.bpOdds||'')+'" placeholder="automatisch"></label></div><div id="bp_res"></div></div>';
+}
+function calcBoostPaste(){
+ const el=$('#bp_res');if(!el)return;
+ const txt=(S.bp||'').trim();
+ if(!txt){el.innerHTML='<p class="note">Plak een boost om te beginnen. Werkt met 1X2, dubbele kans, draw no bet, beide teams scoren, over/under (goals, corners, kaarten), goals per team, handicap en juiste eindstand.</p>';return}
+ const r=parseBoost(txt),my=num(S.bpOdds),bo=my>1?my:r.boosted;S.bpLast=null;
+ let h='';
+ if(!r.teams&&r.players)h='';
+ else if(!r.teams)h='<p class="warn">Geen wedstrijd van vandaag herkend. Staat de wedstrijd bij “Wedstrijden”? Laad anders eerst de competitie, of schrijf de teamnaam zoals daar.</p>';
+ else if(!r.legs.length&&!r.players)h='<p class="warn">Wel een wedstrijd herkend, maar niet welke bet. Schrijf het bijvoorbeeld als “Ajax wint”, “over 2,5 goals” of “beide teams scoren”.</p>';
+ const ok=r.legs.filter(l=>l.pick),bad=r.legs.filter(l=>!l.pick);
+ if(r.legs.length)h+='<div class="card"><h3>Herkend</h3>'+r.legs.map(l=>'<div style="display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0"><span>'+esc(l.ev.home_team+' – '+l.ev.away_team)+': <b>'+esc(l.label)+'</b>'+(l.half&&!/helft/.test(l.label)?' (1e helft)':'')+(l.pick&&l.pick.est?' <span class="note">(schatting, '+l.pick.nb+' bookmaker'+(l.pick.nb>1?'s':'')+')</span>':'')+(l.alts?'<br><span class="note">Andere uitleg: </span>'+l.alts.map((o,i)=>i===l.altIdx?'':'<button class="lb" data-bpalt="'+i+'">'+esc(o.label)+' (eerlijk '+odd(1/o.p)+')</button> ').join(''):'')+'</span><span class="note" style="text-align:right">'+(l.pick?'eerlijk '+odd(1/l.pick.p)+' · '+pct(l.pick.p,0)+(l.pick.src==='model'?' (goalmodel)':l.pick.src!=='sharp'?' (schatting)':''):esc(l.why))+'</span></div>').join('')+'</div>';
+ if(bad.length)h+='<p class="warn">'+(S.admin?'Laad bij de wedstrijd de extra markten (Wedstrijden → wedstrijd openklappen → Meer markten) om dit onderdeel te checken.':'Niet alle onderdelen zijn te checken, omdat die markt voor deze wedstrijd niet geladen is.')+'</p>';
+ const aiB=S.bpAIp&&S.bpAIp.txt===S.bp?S.bpAIp.p:null;
+ if((ok.length&&!bad.length)||aiB!=null){
+  let {p,how,warn}=ok.length&&!bad.length?boostProb(ok):{p:aiB,how:'ai',warn:[]};if(aiB!=null){p=aiB;how='ai'}
+  if(!(bo>1))h='<p class="note">Geen odds gevonden in de tekst. Vul de geboostte odds hierboven in.</p><div class="big"><div><b>'+odd(1/p)+'</b><span>eerlijke odds</span></div><div><b>'+pct(p)+'</b><span>kans</span></div></div>'+h;
+  else{
+   const ev=bo*p-1,g=growth(p,bo),pseudo={ev,p,price:bo,g,src:how==='ai'?'ai':how==='exact'&&ok.every(l=>l.pick.src==='sharp')?'sharp':'consensus'};
+   S.bpLast={legs:ok,p,bo,book:S.bpBook||''};
+   h='<div class="big"><div class="'+(ev>=minE()?'g':'o')+'"><b>'+(ev>0?'+':'')+pct(ev)+'</b><span>EV van deze boost</span></div><div><b>'+odd(1/p)+'</b><span>eerlijke odds</span></div><div><b>'+pct(p)+'</b><span>kans dat hij uitkomt</span></div></div>'+
+    '<p>'+verdict(pseudo)+smartHtml(pseudo)+' '+(ev>=.05?'Duidelijk meer odds dan de kans rechtvaardigt.':ev>=minE()?'Deze boost heeft value.':ev>=0?'De boost dekt de marge net, weinig voordeel.':'Ondanks de boost ligt de odds onder de eerlijke odds. Overslaan.')+'</p>'+
+    '<p class="note">Geboostte odds '+odd(bo)+(r.orig&&!(my>1)?' (was '+odd(r.orig)+', +'+pct(bo/r.orig-1,0)+')':'')+(how==='ai'?' · Kans uit het AI-antwoord dat je hebt teruggezet.':'')+(how==='model'?' · Onderdelen uit dezelfde wedstrijd zijn met een goalmodel gecombineerd, dus de kans is een goede schatting maar niet exact.':'')+'</p>'+
+    warn.map(w=>'<p class="warn">'+esc(w)+'</p>').join('')+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="bp_plan">+ Voeg toe aan budgetplan</button><button class="btn alt" type="button" id="bp_log">+ Log deze boost</button></div>'+(S.bpMsg?'<p class="note" role="status">'+esc(S.bpMsg)+'</p>':'')+h;
+  }
+ }
+ h+=r.notes.map(n=>'<p class="'+(r.legs.length?'note':'warn')+'">'+esc(n)+'</p>').join('');
+ const unsure=aiB==null&&(!ok.length||bad.length||r.players||ok.some(l=>l.pick.est));S.bpAI=()=>boostAIPrompt(txt,r,bo);
+ h+='<div class="'+(unsure?'warn':'note')+'" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span>'+(unsure?'De site kan deze boost niet (betrouwbaar) uitrekenen. Laat een AI hem beoordelen:':'Second opinion?')+'</span><button class="btn'+(unsure?'':' alt')+'" type="button" data-bpai="claude">Beoordeel in Claude</button><button class="lb" type="button" data-bpai="chatgpt">of in ChatGPT</button></div>'+aiBack('boost');
+ el.innerHTML=h;
+}
+function renderBoost(){
+ const opts=A.matches.map(m=>'<optgroup label="'+esc(m.ev.home_team+' – '+m.ev.away_team)+'">'+m.picks.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+' (eerlijk '+odd(1/p.p)+')</option>').join('')+'</optgroup>').join('');
+ return renderBoostPaste()+'<div class="grid2" style="margin-top:28px"><div class="form"><h2>Of: kies de onderdelen zelf</h2><p class="note" style="margin:0">Kies de onderdelen van de boost of bet-builder en vul de gebooste odds in die de bookmaker aanbiedt.</p>'+
+ '<label>Onderdeel<select id="bo_sel">'+opts+'</select></label><button type="button" class="btn alt" id="bo_add">Voeg toe</button>'+
+ '<label>Gebooste odds van de bookmaker<input type="number" step="0.01" min="1.01" id="bo_odds" placeholder="bijv. 3,50"></label></div><div id="boostres"></div></div>'+
+ '<div class="grid2" style="margin-top:28px"><div class="form"><h2>Eigen markt checken</h2><p class="note" style="margin:0">Voor markten die niet in je data zitten, zoals schoten op doel of kaarten. Zoek de odds op bij Pinnacle (beide kanten) en vergelijk met jouw bookmaker.</p>'+
+ '<label>Pinnacle: jouw kant (bijv. over 0,5)<input type="number" step="0.01" id="mn_a"></label><label>Pinnacle: andere kant (bijv. under 0,5)<input type="number" step="0.01" id="mn_b"></label><label>Pinnacle: derde uitkomst (alleen bij 1X2)<input type="number" step="0.01" id="mn_c"></label><label>Odds bij jouw bookmaker<input type="number" step="0.01" id="mn_y"></label></div><div id="manres"></div></div>';
+}
+function calcBoost(){
+ const legs=S.boost.map(id=>A.byId[id]).filter(Boolean),bo=parseFloat(($('#bo_odds').value||'').replace(',','.'));
+ let h='';
+ if(!legs.length)h='<p class="note">Nog geen onderdelen gekozen.</p>';
+ else{
+  const p=legs.reduce((a,l)=>a*l.p,1),norm=legs.reduce((a,l)=>a*l.price,1);
+  const same=new Set(legs.map(l=>l.eid)).size<legs.length;
+  h='<div class="card"><h3>Onderdelen</h3>'+legs.map((l,i)=>'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0"><span>'+esc(l.match)+': '+esc(l.label)+' <span class="note">eerlijk '+odd(1/l.p)+'</span></span><button class="x" data-rm="'+i+'" aria-label="Verwijder">✕</button></div>').join('')+'</div>';
+  if(bo>1){const ev=bo*p-1;
+   h='<div class="big"><div class="'+(ev>=minE()?'g':'o')+'"><b>'+(ev>0?'+':'')+pct(ev)+'</b><span>EV van deze boost</span></div><div><b>'+odd(1/p)+'</b><span>eerlijke odds</span></div><div><b>'+pct(p)+'</b><span>kans dat hij uitkomt</span></div></div>'+
+   '<p>'+(ev>=.05?'<span class="v v-strong">Goede boost</span> Duidelijk meer odds dan de kans rechtvaardigt.':ev>=0?'<span class="v v-mid">Kleine of geen value</span> De boost dekt de marge net.':'<span class="v v-no">Slechte boost</span> Ondanks de boost ligt de odds onder de eerlijke odds.')+'</p>'+h;}
+  else h+='<p class="note">Normaal (beste odds per onderdeel) ongeveer '+odd(norm)+'. Vul de gebooste odds in.</p>';
+  if(same)h+='<p class="warn">Je hebt onderdelen uit dezelfde wedstrijd. Die hangen samen (bijv. “wint” en “over 2,5”), dus de echte kans wijkt af van de berekening. Zie het als ruwe schatting.</p>';
+ }
+ $('#boostres').innerHTML=h;
+ const g=id=>parseFloat(($(id).value||'').replace(',','.'));
+ const a=g('#mn_a'),b=g('#mn_b'),c=g('#mn_c'),y=g('#mn_y');
+ if(a>1&&b>1&&y>1){const inv=1/a+1/b+(c>1?1/c:0),p=(1/a)/inv,ev=y*p-1;
+  $('#manres').innerHTML='<div class="big"><div class="'+(ev>=minE()?'g':'o')+'"><b>'+(ev>0?'+':'')+pct(ev)+'</b><span>EV</span></div><div><b>'+odd(1/p)+'</b><span>eerlijke odds</span></div><div><b>'+pct(inv-1)+'</b><span>marge Pinnacle</span></div></div><p>'+verdict({ev,src:'sharp'})+'</p>';}
+ else $('#manres').innerHTML='<p class="note">Vul de Pinnacle-odds en jouw odds in.</p>';
+}
+
+const num=v=>parseFloat(String(v??'').replace(',','.'));
+const profit=b=>b.status==='won'?b.stake*(b.price-1):b.status==='lost'?-b.stake:0;
+function agg(list){
+ let n=0,st=0,pr=0,ex=0,va=0;
+ for(const b of list){if(b.status==='open'||b.status==='void')continue;
+  const p=b.p||1/b.price;n++;st+=b.stake;pr+=profit(b);if(b.p)ex+=b.stake*(b.price*b.p-1);va+=b.stake*b.stake*b.price*b.price*p*(1-p)}
+ return {n,st,pr,ex,sd:Math.sqrt(va)};
+}
+const sgn=x=>(x>=0?'+':'−')+eur(Math.abs(x));
+function renderLog(){
+ if(!S.user)return '<div class="card acc"><h3>Log in voor je logboek</h3><p class="note">Je logboek is privé: andere gebruikers zien jouw bets niet. Maak gratis een account aan met je e-mailadres.</p><button class="btn" data-tab="account">Inloggen of account maken</button></div>';
+ if(!S.bets)return '<p class="note">Logboek laden…</p>';
+ const d=S.draft||{},bets=[...S.bets].sort((a,b)=>(b.placed||'').localeCompare(a.placed||''));
+ const auto=d.eid&&(d.mkey==='h2h'||d.mkey==='totals');
+ let h='<div class="grid2"><form class="form" id="lg_form"><h2>'+(S.draft?'Bet loggen':'Bet toevoegen')+'</h2>'+
+  '<label>Wedstrijd<input id="lg_match" value="'+esc(d.match||'')+'" placeholder="bijv. PSV – Go Ahead Eagles"></label>'+
+  '<label>Bet<input id="lg_label" value="'+esc(d.label||'')+'" placeholder="bijv. Over 2.5 goals of een boost"></label>'+
+  '<label>Bookmaker waar je speelde<input id="lg_book" value="'+esc(d.book||'')+'" placeholder="bijv. TOTO"></label>'+
+  '<label>Odds die je kreeg<input id="lg_price" inputmode="decimal" value="'+(d.price?String(d.price).replace('.',','):'')+'"></label>'+
+  '<label>Inzet (€)<input id="lg_stake" inputmode="decimal" value="'+(d.stake?String(d.stake).replace('.',','):'')+'"></label>'+
+  '<label>Eerlijke odds (zonder marge, optioneel)<input id="lg_fair" inputmode="decimal" value="'+(d.p?(1/d.p).toFixed(3).replace('.',','):'')+'"></label>'+
+  '<p class="note" style="margin:0">'+(auto?'Gekoppeld aan de wedstrijd: wordt na afloop automatisch afgerekend door het ochtendscript.':'Niet automatisch af te rekenen: zet de uitslag zelf in de tabel hieronder.')+' Vul de odds in die je écht kreeg; die kunnen lager zijn dan de beste odds op de site.</p>'+
+  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="lg_save">Opslaan</button>'+(S.draft?'<button class="btn alt" type="button" id="lg_cancel">Leegmaken</button>':'')+'</div><div id="lg_msg"></div></form><div>';
+ const T=agg(bets),open=bets.filter(b=>b.status==='open');
+ if(!T.n)h+='<div class="card"><h3>Nog geen afgeronde bets</h3><p class="note">Log je bets met de knop “+ Log” bij een wedstrijd of in de budgetplanner. Zodra ze zijn afgerekend zie je hier of je winst volgt wat de value voorspelt.</p></div>';
+ else{
+  const z0=T.sd?T.pr/T.sd:0,ze=T.sd?(T.pr-T.ex)/T.sd:0;
+  let v;
+  if(T.n<50)v='Na '+T.n+' bets zegt de winst nog weinig: met deze odds kan geluk het resultaat makkelijk '+eur(2*T.sd)+' omhoog of omlaag duwen. Vergelijk vooral de twee bovenste getallen en kijk na een paar honderd bets opnieuw.';
+  else if(ze<-2)v='Je resultaat ligt duidelijk onder wat de value voorspelt (meer dan 2× de normale schommeling). Mogelijke oorzaken: de odds in je app liggen lager dan in de data, of de “eerlijke” kansen kloppen voor deze markten niet.';
+  else if(z0>2)v='Je winst is groter dan geluk alleen goed kan verklaren. Dat wijst erop dat de value echt is.';
+  else v='Het resultaat valt binnen de normale schommeling rond de verwachting. Er is nog geen bewijs voor of tegen de value: ga door en log alles.';
+  h+='<div class="big"><div class="'+(T.pr>=0?'g':'o')+'"><b>'+sgn(T.pr)+'</b><span>werkelijke winst ('+T.n+' bets)</span></div><div><b>'+sgn(T.ex)+'</b><span>verwachte winst volgens EV</span></div><div><b>'+pct(T.st?T.pr/T.st:0)+'</b><span>rendement op '+eur(T.st)+' inzet</span></div><div><b>±'+eur(T.sd)+'</b><span>normale schommeling (1σ)</span></div></div><p class="verdict">'+v+'</p>';
+  const groups=[['1X2',b=>b.mkey==='h2h'],['Over/under',b=>b.mkey==='totals'],['Overig (boosts, spelers…)',b=>b.mkey!=='h2h'&&b.mkey!=='totals'],['Odds onder 2,20',b=>b.price<2.2],['Odds 2,20 en hoger',b=>b.price>=2.2]];
+  h+='<div class="card"><h3>Per soort bet</h3><table><thead><tr><th>Groep</th><th class="r">Bets</th><th class="r">Inzet</th><th class="r">Winst</th><th class="r">Verwacht</th></tr></thead><tbody>'+
+   groups.map(([n,f])=>{const g=agg(bets.filter(f));return g.n?'<tr><td>'+n+'</td><td class="r num">'+g.n+'</td><td class="r num">'+eur(g.st)+'</td><td class="r num">'+sgn(g.pr)+'</td><td class="r num">'+sgn(g.ex)+'</td></tr>':''}).join('')+'</tbody></table></div>';
+ }
+ if(open.length)h+='<div class="card"><h3>'+open.length+' open bet(s)</h3><p class="note">Samen '+eur(open.reduce((a,b)=>a+b.stake,0))+' inzet. 1X2 en over/under worden elke ochtend om 09:30 automatisch afgerekend. Andere bets zet je zelf op gewonnen of verloren.</p>'+(S.admin?'<button class="btn alt" type="button" id="lg_settle">Nu uitslagen ophalen (beheerder)</button>':'')+(S.settleMsg?'<p class="note" role="status">'+esc(S.settleMsg)+'</p>':'')+'</div>';
+ h+='</div></div>';
+ if(bets.length)h+='<section class="lg" style="margin-top:28px"><h2>Alle bets <small>'+bets.length+' gelogd</small></h2><div class="board"><table><thead><tr><th>Datum</th><th>Wedstrijd · bet</th><th class="r">Odds</th><th class="r">Inzet</th><th class="r">EV</th><th>Uitslag</th><th class="r">Resultaat</th><th></th></tr></thead><tbody>'+
+  bets.map(b=>{const ev=b.p?b.price*b.p-1:null,pr=profit(b);
+   return '<tr><td class="num">'+(b.placed?new Date(b.placed).toLocaleDateString('nl-NL',{day:'numeric',month:'short'}):'')+'</td><td>'+esc(b.match)+'<br><span class="note">'+esc(b.label)+(b.book?' · '+esc(b.book):'')+(b.score?' · eindstand '+esc(b.score):'')+'</span></td><td class="r num">'+odd(b.price)+'</td><td class="r num">'+eur(b.stake)+'</td><td class="r num">'+(ev==null?'–':(ev>0?'+':'')+pct(ev))+'</td>'+
+   '<td><select class="log-st" data-bstat="'+esc(b.id)+'" aria-label="Uitslag">'+[['open','Open'],['won','Gewonnen'],['lost','Verloren'],['void','Geldig terug']].map(([k,n])=>'<option value="'+k+'"'+(b.status===k?' selected':'')+'>'+n+'</option>').join('')+'</select>'+(b.settled==='auto'?'<br><span class="note">automatisch</span>':'')+'</td>'+
+   '<td class="r num '+(b.status==='won'?'won':b.status==='lost'?'lost':'')+'">'+(b.status==='open'?'–':sgn(pr))+'</td><td><button class="x" data-bdel="'+esc(b.id)+'" aria-label="Verwijder bet">✕</button></td></tr>'}).join('')+'</tbody></table></div></section>';
+ return h;
+}
+function saveDraft(){
+ const d=S.draft||{},price=num($('#lg_price').value),stake=num($('#lg_stake').value),fair=num($('#lg_fair').value);
+ const bet={match:$('#lg_match').value.trim().slice(0,300),label:$('#lg_label').value.trim().slice(0,500),book:$('#lg_book').value.trim(),price,stake,p:fair>1?1/fair:null,
+  eid:d.eid,sport_key:d.sk,commence_time:d.ct,mkey:d.mkey,outcome:d.oname,point:d.point};
+ const msg=t=>{$('#lg_msg').innerHTML='<p class="warn">'+esc(t)+'</p>'};
+ if(!bet.match||!bet.label)return msg('Vul wedstrijd en bet in.');
+ if(!(price>1))return msg('Vul de odds in die je kreeg (hoger dan 1).');
+ if(!(stake>0))return msg('Vul je inzet in.');
+ betsApi({op:'add',bet}).then(()=>{S.draft=null;render()}).catch(e=>msg('Opslaan mislukt: '+e.message));
+}
+
+// ---------- Chat over één bet
+function betCtx(p){
+ const sib=A.all.filter(q=>q.eid===p.eid&&q.mkey===p.mkey&&q.desc===p.desc&&q.ln===p.ln&&q.id!==p.id);
+ const r2=x=>x==null?null:Math.round(x*100)/100;
+ return {wedstrijd:p.match,competitie:LNAME[p.lg]||p.lg,aftrap:p.st.toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}),
+  markt:SN[p.mkey]||p.mkey,bet:p.label,beste_odds:p.price,bij_bookmaker:p.book?(A.titles[p.book]||p.book):'geen aanbod in de data',
+  eerlijke_odds:r2(1/p.p),eerlijke_kans_pct:r2(p.p*100),ev_pct:p.ev==null?null:r2(p.ev*100),
+  bron_eerlijke_kans:p.src==='sharp'?'Pinnacle zonder marge':p.est?'RUWE schatting: maar '+p.nb+' bookmaker(s) bieden dit aan, marge geschat. Geef zelf een betere schatting van de echte kans.':'schatting (gemiddelde van bookmakers)',
+  slim_score_sterren:isVal(p)&&!isGok(p)?stars(p.g):0,is_gok_hoge_odds:isVal(p)&&isGok(p),
+  jouw_eigen_odds:S.my[p.id]||null,minimale_ev_instelling_pct:S.minEv,
+  odds_per_bookmaker:Object.fromEntries(Object.entries(p.books||{}).map(([k,v])=>[A.titles[k]||k,v])),
+  andere_uitkomsten_zelfde_markt:sib.map(q=>({bet:q.label,beste_odds:q.price,eerlijke_odds:r2(1/q.p),ev_pct:q.ev==null?null:r2(q.ev*100)}))};
+}
+function openChat(pid){
+ const p=A.byId[pid];if(!p)return;
+ if(S.chat.pid!==pid)S.chat={pid,p,ctx:betCtx(p),err:'',draft:''};
+ renderChat();
+}
+// ---------- Wedstrijdinfo van API-Football (blessures, vorm, onderlinge duels)
+function loadInfo(eid){
+ if(!sb||S.info[eid])return;S.info[eid]={loading:true};
+ sb.rpc('match_info_load',{event_id:eid}).then(({data,error})=>{S.info[eid]=error?{err:rpcErr(error)}:data||{missing:true}})
+  .catch(x=>{S.info[eid]={err:x.message}}).finally(()=>{if(S.open===eid&&S.tab==='matches')render()});
+}
+const REASON=[[/acl|cruciate/i,'kruisbanden'],[/knee/i,'knie'],[/hamstring/i,'hamstring'],[/ankle/i,'enkel'],[/groin/i,'lies'],[/thigh/i,'dij'],[/calf/i,'kuit'],[/muscle/i,'spier'],[/foot/i,'voet'],[/back/i,'rug'],[/shoulder/i,'schouder'],[/head|concussion/i,'hoofd'],[/leg/i,'been'],[/hip/i,'heup'],
+ [/red card/i,'geschorst (rood)'],[/yellow/i,'geschorst (geel)'],[/suspen/i,'geschorst'],[/illness|virus|sick/i,'ziek'],[/off the roster|not in squad/i,'niet in selectie'],[/inactive/i,'niet inzetbaar'],[/international|national/i,'interlandverplichting'],[/rest/i,'rust'],[/injury|injured|knock/i,'blessure']];
+const reasonNl=r=>{const hit=REASON.find(([re])=>re.test(r||''));if(!hit)return r||'onbekend';const b=hit[1];return /^(geschorst|ziek|niet|rust|interland|blessure)/.test(b)?b:b+'blessure'};
+const formHtml=f=>f?f.slice(-5).split('').map(c=>'<span class="fm '+c+'" title="'+({W:'gewonnen',D:'gelijk',L:'verloren'}[c]||c)+'">'+({W:'W',D:'G',L:'V'}[c]||c)+'</span>').join(''):'<span class="note">onbekend</span>';
+function infoBlock(m){
+ const I=S.info[m.ev.id];
+ if(!I){loadInfo(m.ev.id);return '<div class="info"><p class="note" style="margin:0">Wedstrijdinfo laden…</p></div>'}
+ if(I.loading)return '<div class="info"><p class="note" style="margin:0">Wedstrijdinfo laden…</p></div>';
+ if(I.err)return '<p class="note">Wedstrijdinfo niet beschikbaar: '+esc(I.err)+'</p>';
+ if(I.missing)return '<p class="note">Geen wedstrijdinfo gevonden voor deze wedstrijd. Gebruik de knop Voorbeschouwing hieronder.</p>';
+ const T=I.teams||{},sides=[['home',m.ev.home_team],['away',m.ev.away_team]];
+ const inj=I.injuries||[],byT=n=>inj.filter(i=>i.team===n);
+ const l5=t=>t&&t.last5&&t.last5.goals?t.last5:null;
+ // Korte samenvatting met wat ertoe doet voor de bets.
+ const pts=[];
+ for(const [k,n] of sides){const t=T[k];if(!t)continue;const f=(t.form||'').slice(-5),w=(f.match(/W/g)||[]).length,lo=(f.match(/L/g)||[]).length,out=byT(t.name).filter(i=>i.type==='Missing Fixture').length,q=byT(t.name).filter(i=>i.type!=='Missing Fixture').length;
+  if(f.length>=4)pts.push(esc(n)+': '+(w>=4?'sterke vorm':w>=3?'goede vorm':lo>=3?'slechte vorm':'wisselende vorm')+' ('+w+' van de laatste '+f.length+' gewonnen)'+(out?', mist '+out+' speler'+(out>1?'s':''):'')+(q?', '+q+' twijfelachtig':''))}
+ const a=l5(T.home),b=l5(T.away);
+ if(a&&b){const avg=(+a.goals.for.average+ +a.goals.against.average+ +b.goals.for.average+ +b.goals.against.average)/2;
+  const o=m.picks.find(p=>p.mkey==='totals'&&p.oname==='Over'&&p.point===2.5);
+  pts.push('Laatste 5 wedstrijden: gemiddeld '+fp(avg.toFixed(1))+' goals per wedstrijd (beide teams samen)'+(o?'. De markt geeft over 2,5 goals '+pct(o.p,0)+' kans':''))}
+ if(I.advice)pts.push('Voorspelling API-Football: '+esc(I.advice.replace(/^Winner\s*:\s*/,'winnaar ').replace(/^Double chance\s*:\s*/,'dubbele kans ').replace(/ or draw/i,' of gelijk').replace(/^Combo Double chance\s*:\s*/,'dubbele kans ').replace(/ and target /,' en ').replace(/ goals/,' goals')));
+ let h='<div class="info"><div style="grid-column:1/-1"><h4>Belangrijk voor je bets</h4><ul>'+pts.map(p=>'<li>'+p+'</li>').join('')+'</ul></div>';
+ for(const [k,n] of sides){const t=T[k]||{},L=l5(t),list=byT(t.name);
+  h+='<div><h4>'+esc(n)+'</h4><div style="margin-bottom:6px">Vorm '+formHtml(t.form)+'</div>'+
+   (L?'<div class="note">Laatste 5: '+fp(L.goals.for.average)+' goals voor, '+fp(L.goals.against.average)+' tegen per wedstrijd</div>':'')+
+   '<div style="margin-top:8px"><b>Afwezig</b>'+(list.length?'<ul>'+list.map(i=>'<li>'+esc(i.player)+' <span class="note">'+esc(reasonNl(i.reason))+(i.type!=='Missing Fixture'?', twijfelachtig':'')+'</span></li>').join('')+'</ul>':' <span class="note">geen bekende afwezigen</span>')+'</div></div>'}
+ const h2=I.h2h||[];
+ h+='<div><h4>Onderlinge duels</h4>'+(h2.length?'<ul>'+h2.slice(0,5).map(x=>'<li>'+new Date(x.date).toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'})+': '+esc(x.home)+' '+x.gh+'-'+x.ga+' '+esc(x.away)+'</li>').join('')+'</ul>':'<span class="note">Geen recente onderlinge duels.</span>')+
+  (I.referee?'<div class="note" style="margin-top:8px">Scheidsrechter: '+esc(I.referee)+'</div>':'')+(I.venue?'<div class="note">Stadion: '+esc(I.venue.replace(/（.*）|\(.*\)/,'').trim())+'</div>':'')+'</div>';
+ return h+'<p class="note" style="grid-column:1/-1;margin:0">Bron: API-Football. Blessurelijsten kunnen onvolledig zijn; de odds houden meestal al rekening met bekende afwezigen.</p></div>';
+}
+function previewPrompt(m){
+ const e=m.ev,ps=m.picks,f=(mk,n,pt)=>{const p=ps.find(q=>q.mkey===mk&&q.oname===n&&(pt==null||q.point===pt));return p?pct(p.p,0):'?'};
+ const vals=ps.filter(isVal).sort((a,b)=>b.g-a.g).slice(0,6).map(p=>'- '+p.label+' @ '+odd(p.price)+' (eerlijke kans '+pct(p.p,0)+', EV '+pct(p.ev)+')').join('\n');
+ return 'Geef een korte voorbeschouwing van '+e.home_team+' – '+e.away_team+' ('+(LNAME[e.sport_key]||e.sport_key)+', '+m.st.toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+') voor iemand die erop wil wedden. Zoek actuele informatie op.\n\n'+
+  'Houd het kort en zakelijk, met deze kopjes:\n1. Blessures en schorsingen (per team, alleen spelers die ertoe doen)\n2. Vorm (laatste 5 wedstrijden, thuis/uit, doelsaldo)\n3. Onderlinge duels\n4. Verwachte opstellingen en belangrijke afwezigen\n5. Wat dit betekent voor de bets: uitslag, goals, beide teams scoren, kaarten of corners als dat opvalt\n\n'+
+  'Eerlijke kansen volgens Pinnacle (zonder marge): '+e.home_team+' wint '+f('h2h',e.home_team)+', gelijk '+f('h2h','Draw')+', '+e.away_team+' wint '+f('h2h',e.away_team)+', over 2,5 goals '+f('totals','Over',2.5)+'.\n'+
+  (vals?'Value-bets volgens mijn site:\n'+vals+'\nZeg kort of het nieuws deze value-bets ondersteunt of juist tegenspreekt (bijv. omdat een blessure al in de odds zit).\n':'')+
+  '\nNoem je bronnen. Beloof geen winst.'+SAMENV;
+}
+function openAI(text,to){
+ window.open((to==='chatgpt'?'https://chatgpt.com/?q=':'https://claude.ai/new?q=')+encodeURIComponent(text),'_blank','noopener');
+ if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});
+}
+// Elke bet krijgt een korte code (B12) zodat het antwoord van de AI terug te lezen is.
+function aiCode(pid){
+ const M=S.aiMap;for(const k in M.c)if(M.c[k]===pid)return k;
+ const k='B'+(++M.n);M.c[k]=pid;const ks=Object.keys(M.c);if(ks.length>3000)for(const x of ks.slice(0,1000))delete M.c[x];
+ ls.set('vb_aimap',M);return k;
+}
+const AIRET='\n\nBELANGRIJK: sluit je antwoord af met een blok dat begint met de regel SITE-KANSEN. Zet daarin per bet die je beoordeelt één regel "code: kans%" met jouw eigen kans, bijvoorbeeld "B12: 34%". Gebruik de codes tussen [ ] hierboven. Zet niets anders in dat blok.';
+function aiRefresh(where){
+ render();
+ if(S.chat.pid){const p=A.byId[S.chat.pid];if(p){S.chat.p=p;S.chat.ctx=betCtx(p)}renderChat()}
+}
+function applyAI(txt,where){
+ let n=0,unk=0,boost=null;
+ for(const x of txt.matchAll(/\b(BOOST|B\d{1,6})\b[\s*_`|:=–\-]*(\d{1,3}(?:[.,]\d+)?)\s*%/g)){
+  const v=parseFloat(x[2].replace(',','.'))/100;if(!(v>0&&v<1))continue;
+  if(x[1]==='BOOST'){boost=v;continue}
+  const pid=S.aiMap.c[x[1]];if(!pid){unk++;continue}
+  S.aiP[pid]={p:v,t:Date.now()};n++}
+ ls.set('vb_aip',S.aiP);
+ let nm=0;const evm=A.matches.find(x=>x.ev.id===where);
+ if(evm){const mt=aiMatchBets(txt,evm);for(const [k,v] of Object.entries(mt.probs)){if(!S.aiP[k])n++;S.aiP[k]={p:v,t:Date.now(),c:mt.comments[k]}}ls.set('vb_aip',S.aiP)}
+ if(evm){const rows=parseAIMarkets(txt,evm.ev);if(rows.length){const E=S.aiMk[where]||{rows:[]},key=r=>r.mkey+'|'+r.desc+'|'+r.name+'|'+(r.point??'');const old=new Map(E.rows.map(r=>[key(r),r]));for(const r of rows)old.set(key(r),r);S.aiMk[where]={t:Date.now(),rows:[...old.values()]};ls.set('vb_aimk',S.aiMk);nm=rows.length}}
+ if(boost!=null&&where==='boost')S.bpAIp={txt:S.bp,p:boost};
+ S.aiMsg={where,open:true,txt:nm&&!n?nm+' uitkomst'+(nm>1?'en':'')+' van de AI geladen. Ze staan nu bij de markten van deze wedstrijd, gemarkeerd met AI.':(n||boost!=null)?(nm?nm+' uitkomsten geladen en ':'')+(n?n+' kans'+(n>1?'en':'')+' overgenomen':'')+(boost!=null&&where==='boost'?(n?' en ':'')+'boostkans '+pct(boost,0)+' overgenomen':'')+'. EV en slim-score zijn bijgewerkt.'+(unk?' '+unk+' code'+(unk>1?'s':'')+' niet herkend.':''):'Geen kansen gevonden. Kopieer het blok SITE-KANSEN uit het antwoord, met regels zoals “B12: 34%”.'};
+}
+function aiBack(where,eid){
+ const n=eid?A.all.filter(p=>p.eid===eid&&p.src==='ai').length:0,M=S.aiMsg.where===where?S.aiMsg:null;
+ const ev_=A.matches.some(x=>x.ev.id===where);
+ return '<details class="aib" style="margin:4px 0 14px"'+(M&&M.open||ev_?' open':'')+'><summary><b>'+(ev_?'Antwoord van Claude of ChatGPT hier plakken':'Antwoord van Claude of ChatGPT terugzetten')+'</b>'+(n?' <span class="note">('+n+' AI-kansen in gebruik)</span>':'')+'</summary>'+
+  '<p class="note">'+(ev_?'Werkt voor de voorbeschouwing, de beoordeling van de bets en markten laden met AI. Kopieer het hele antwoord en plak het hier. '+(S.user?'De samenvatting, markten en kansen worden met <b>iedereen</b> gedeeld.':'<b>Log in</b> om het met iedereen te delen; anders bewaart alleen jouw browser de kansen.'):'Kopieer het antwoord van de AI (in elk geval het blok SITE-KANSEN onderaan) en plak het hier. De site rekent dan met die kansen: EV, slim-score, value-lijst, boosts en budgetplan.')+'</p>'+
+  '<textarea data-aitxt rows="4" style="width:100%" aria-label="Antwoord van de AI" placeholder="SITE-KANSEN&#10;B12: 34%&#10;B13: 51%"></textarea>'+
+  '<div class="bar" style="margin-top:8px"><button class="btn" type="button" data-aiapply="'+where+'">'+(ev_&&S.user?'Delen met iedereen':'Gebruik deze kansen')+'</button>'+(n?'<button class="lb" type="button" data-aiclear="'+esc(eid)+'">Terug naar kansen van de site</button>':'')+'</div>'+
+  (M?'<p class="note" role="status">'+esc(M.txt)+'</p>':'')+'</details>';
+}
+const AIRULES='Zoek actuele informatie op: verwachte opstellingen, blessures, minuten en vorm van de spelers, en hoe vaak ze scoren of assisteren (per 90 minuten). Geef per bet je eigen schatting van de kans in procenten en de eerlijke odds (1 / kans), en zeg of de geboden odds hoger of lager liggen. Antwoord kort in het Nederlands, met een tabel. Beloof geen winst.';
+function playerAIPrompt(m){
+ const e=m.ev,ps=m.picks.filter(p=>/^player_/.test(p.mkey)).sort((a,b)=>b.p-a.p).slice(0,40);
+ return 'Beoordeel de spelersbets voor '+e.home_team+' – '+e.away_team+' ('+(LNAME[e.sport_key]||e.sport_key)+', '+m.st.toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').\n'+
+  'Er zijn te weinig bookmakers om de eerlijke kans uit de odds te halen. Mijn site schat de kans nu ruw (marge eraf). Wedstrijdkansen volgens Pinnacle: '+
+  ['h2h'].map(k=>m.picks.filter(p=>p.mkey===k).map(p=>p.label+' '+pct(p.p,0)).join(', ')).join('')+'.\n\n'+
+  'Aangeboden odds:\n'+ps.map(p=>'- ['+aiCode(p.id)+'] '+p.label+': '+(p.price?odd(p.price)+' bij '+(A.titles[p.book]||p.book):'geen odds')+' (ruwe schatting site: '+pct(p.p,0)+')').join('\n')+'\n\n'+AIRULES+' Noem de 3 bets met de beste verhouding tussen kans en odds.'+SAMENV+AIRET;
+}
+// Eén markt (k) of alle markten van een wedstrijd laten beoordelen.
+function marketAIPrompt(m,k){
+ const e=m.ev,line=p=>'- ['+aiCode(p.id)+'] '+p.label+': '+(p.price?odd(p.price)+' bij '+(A.titles[p.book]||p.book):'geen odds')+' · eerlijke kans site '+pct(p.p,0)+(p.ev!=null?' · EV '+(p.ev>0?'+':'')+pct(p.ev):'')+(p.est?' (ruwe schatting, weinig bookmakers)':p.src==='model'?' (goalmodel)':'');
+ let body;
+ if(k){const ps=m.picks.filter(p=>p.mkey===k).sort(/^player_/.test(k)?(a,b)=>b.p-a.p:inMarket).slice(0,40);body='Markt: '+(SN[k]||k)+'\n'+ps.map(line).join('\n')}
+ else{const by={};for(const p of m.picks)(by[p.mkey]||(by[p.mkey]=[])).push(p);
+  body=Object.keys(by).map(k2=>{const ps=by[k2].sort((a,b)=>(b.ev??-9)-(a.ev??-9)).slice(0,/^(h2h|btts|double_chance)$/.test(k2)?3:/^totals$/.test(k2)?4:3);return (SN[k2]||k2)+':\n'+ps.map(line).join('\n')}).join('\n\n')}
+ return 'Beoordeel '+(k?'deze markt':'de bets')+' voor '+e.home_team+' – '+e.away_team+' ('+(LNAME[e.sport_key]||e.sport_key)+', '+m.st.toLocaleString('nl-NL',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+').\n'+
+  'Mijn site berekent de eerlijke kans uit de odds van Pinnacle zonder marge (of een schatting als Pinnacle de markt niet heeft). EV = odds × kans − 1.\n\n'+body+'\n\n'+
+  'Zoek actuele informatie op (blessures, schorsingen, verwachte opstellingen, vorm, motivatie, weer) en zeg per bet of je de kans van de site te hoog of te laag vindt en waarom. '+
+  'Geef daarna de '+(k?'2':'3')+' slimste bets: een goede verhouding tussen kans en odds, niet alleen de hoogste odds. Antwoord kort in het Nederlands, met een tabel. Beloof geen winst.'+SAMENV+AIRET;
+}
+function boostAIPrompt(txt,r,bo){
+ return 'Beoordeel deze boost van een Nederlandse bookmaker:\n"""\n'+txt.slice(0,800)+'\n"""\n'+(bo>1?'Geboostte odds: '+odd(bo)+(r.orig?' (was '+odd(r.orig)+')':'')+'.\n':'')+
+  (r.legs.length?'Mijn site herkent deze onderdelen:\n'+r.legs.map(l=>'- '+(l.pick&&l.pick.id&&A.byId[l.pick.id]?'['+aiCode(l.pick.id)+'] ':'')+l.ev.home_team+' – '+l.ev.away_team+': '+l.label+(l.pick?' (kans volgens site '+pct(l.pick.p,0)+(l.pick.est?', ruwe schatting met weinig bookmakers':l.pick.src==='model'?', uit goalmodel':'')+')':' (geen odds geladen)')).join('\n')+'\n':'')+
+  '\nWat is de kans dat de hele boost uitkomt? Houd rekening met samenhang tussen onderdelen in dezelfde wedstrijd. Bereken de EV: geboostte odds × kans − 1. '+AIRULES+AIRET+' Zet in het blok ook de kans op de hele boost als "BOOST: kans%".';
+}
+function chatPrompt(c,q){
+ return 'Ik kijk op een value-bets site naar deze bet. De "eerlijke kans" komt uit de odds van Pinnacle zonder marge; EV = odds × kans − 1. '+
+  'De slim-score (0–3 sterren) weegt EV tegen de kans dat de bet uitkomt; een "gok" is value met hoge odds die zelden uitkomt.\n\n'+
+  'Gegevens van de bet (code ['+aiCode(c.pid)+']):\n'+JSON.stringify(c.ctx,null,1)+'\n\nMijn vraag: '+q+'\n\n'+
+  'Antwoord kort en eerlijk in het Nederlands. Zoek zo nodig actueel nieuws op (blessures, schorsingen, opstellingen). Beloof geen winst.'+AIRET;
+}
+function renderChat(){
+ let el=$('#chat');if(!el){el=document.createElement('aside');el.id='chat';el.setAttribute('aria-label','Vraag over een bet');document.body.appendChild(el)}
+ const c=S.chat;if(!c.pid){el.hidden=true;return}
+ el.hidden=false;const p=c.p;
+ const sug=['Wat houdt deze bet precies in?','Is dit een slimme bet?','Zijn er blessures of schorsingen?','Hoeveel zou ik inzetten met €50 budget?'];
+ el.innerHTML='<div class="ch-h"><h2>Vraag over deze bet</h2><button class="lb" data-chatclose="1" aria-label="Venster sluiten">Sluiten</button></div>'+
+  '<div class="ch-bet"><b>'+esc(p.label)+'</b><br><span class="note">'+esc(p.match)+' · '+hm(p.st)+'</span><br>'+
+   (p.price?'Odds '+odd(p.price)+' ('+bt(p.book)+') · ':'')+'eerlijk '+odd(1/p.p)+' · kans '+pct(p.p,0)+(p.ev!=null?' · EV '+(p.ev>0?'+':'')+pct(p.ev):'')+smartHtml(p)+'</div>'+
+  '<div class="ch-log"><p class="note" style="margin:0">Kies een vraag of typ je eigen vraag. De site zet je vraag samen met alle cijfers van deze bet klaar en opent je gratis chat in een nieuw tabblad. Staat de tekst er niet al in? Plak hem dan met Cmd+V (of Ctrl+V).</p>'+
+   '<div class="sug">'+sug.map(q=>'<button class="chip sm" data-sug="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'+
+   (c.err?'<p class="note" role="status" style="margin:0">'+esc(c.err)+'</p>':'')+'</div>'+
+  '<div class="ch-f"><textarea id="ch_in" placeholder="Typ je eigen vraag…" aria-label="Je vraag">'+esc(c.draft||'')+'</textarea>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="ch_send" data-to="claude">Vraag in Claude</button><button class="btn alt" id="ch_send2" data-to="chatgpt">Vraag in ChatGPT</button></div>'+
+   '<span class="note">Gratis met je eigen account. Antwoorden van AI kunnen fouten bevatten.</span>'+aiBack('chat',p.eid)+'</div>';
+ const inp=$('#ch_in');if(inp)inp.focus();
+}
+function ask(q,to){
+ const c=S.chat;q=(q||'').trim();if(!q)return;
+ const text=chatPrompt(c,q),url=(to==='chatgpt'?'https://chatgpt.com/?q=':'https://claude.ai/new?q=')+encodeURIComponent(text);
+ window.open(url,'_blank','noopener');
+ c.err='Geopend in '+(to==='chatgpt'?'ChatGPT':'Claude')+'. De vraag staat ook op je klembord.';
+ (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).catch(()=>{c.err='Geopend in '+(to==='chatgpt'?'ChatGPT':'Claude')+'.'}).finally(renderChat);
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.dataset&&e.target.dataset.stk&&e.key==='Enter'){e.preventDefault();e.target.blur()}
+ if(e.target.id==='ch_in'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask(S.chat.draft,'claude')}
+ if(e.key==='Escape'&&S.chat.pid){S.chat.pid=null;renderChat()}
+});
+
+function renderData(){
+ const books=Object.keys(A.titles).filter(k=>!NOBET.has(k));
+ return '<div class="form" style="max-width:720px"><h2>Instellingen</h2><p class="note" style="margin:0">Deze instellingen bewaart alleen jouw browser.</p><div><div class="note">Bookmakers waar jij kunt wedden</div><div class="books">'+(books.length?books.map(k=>'<label><input type="checkbox" data-book="'+esc(k)+'" '+(allowed(k)?'checked':'')+'>'+bt(k)+'</label>').join(''):'<span class="note">Nog geen bookmakers in de data van vandaag.</span>')+'</div></div>'+
+ '<label>Minimale EV voor “value”: <span id="d_ev">'+S.minEv+'%</span><input type="range" min="0" max="10" step="0.5" id="d_min" value="'+S.minEv+'"></label>'+
+ '<label>Maximale odds voor een “slimme” bet: <span id="d_mo">'+odd(S.maxOdds)+'</span><input type="range" min="1.5" max="10" step="0.25" id="d_max" value="'+S.maxOdds+'"></label><p class="note" style="margin:-6px 0 0">Value-bets boven deze odds heten “gok”: op de lange duur winstgevend, maar ze komen zelden uit en je kunt lang achter elkaar verliezen.</p>'+
+ '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="d_today" '+(S.today?'checked':'')+' style="min-height:auto">Alleen wedstrijden van vandaag (tot 06:00 morgen)</label>'+
+ '<p class="note" style="margin:0">De odds komen van The Odds API (regio EU). Nederlandse sites zoals TOTO of Unibet.nl zitten daar niet in. Unibet (EU) gebruikt hetzelfde oddsplatform (Kambi) als Unibet.nl en TOTO en is dus een goede benadering, maar check de odds in je app voor je inzet.</p></div>';
+}
+function renderAccount(){
+ if(!sb)return '<p class="warn">De site is nog niet gekoppeld aan de database.</p>';
+ const m=S.authMsg?'<p class="note" role="status">'+esc(S.authMsg)+'</p>':'';
+ if(S.user)return '<div class="form acc"><h2>Je account</h2><p style="margin:0">Ingelogd als <b>'+esc(S.user.email)+'</b>'+(S.admin?' (beheerder)':'')+'.</p><p class="note" style="margin:0">Je bets zijn alleen voor jou zichtbaar. Andere gebruikers kunnen ze niet zien of wijzigen.</p><div class="row"><button class="btn alt" type="button" id="ac_out">Uitloggen</button></div>'+m+'</div>';
+ return '<form class="form acc" id="ac_form"><h2>Inloggen</h2><p class="note" style="margin:0">Nieuw? Vul een e-mailadres en een wachtwoord van minstens 8 tekens in en kies “Account maken”.</p>'+
+  '<label>E-mailadres<input type="email" id="ac_mail" autocomplete="email" required></label>'+
+  '<label>Wachtwoord<input type="password" id="ac_pw" autocomplete="current-password" minlength="8" required></label>'+
+  '<div class="row"><button class="btn" type="submit">Inloggen</button><button class="btn alt" type="button" id="ac_new">Account maken</button></div>'+m+
+  '<p class="note" style="margin:0">Wachtwoord vergeten? Vraag de beheerder van de site om het te resetten.</p></form>';
+}
+async function auth(kind){
+ const email=$('#ac_mail').value.trim(),password=$('#ac_pw').value;
+ if(!email||password.length<8){S.authMsg='Vul een e-mailadres en een wachtwoord van minstens 8 tekens in.';render();return}
+ S.authMsg=kind==='up'?'Account maken…':'Inloggen…';render();
+ const {data,error}=kind==='up'?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ if(error){S.authMsg=error.message==='Invalid login credentials'?'E-mailadres of wachtwoord klopt niet.':error.message==='User already registered'?'Er bestaat al een account met dit e-mailadres. Log in.':error.message;render();return}
+ S.authMsg=kind==='up'&&!data.session?'Account gemaakt. Bevestig je e-mailadres via de mail en log daarna in.':'';
+ if(data.session&&S.draft)S.tab='log';
+ render();
+}
+
+function render(){
+ A=analyze();header();
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+ const M=$('#main');
+ if(S.tab==='matches')M.innerHTML=renderMatches();
+ if(S.tab==='budget'){M.innerHTML=renderBudget();$('#b_profile').value=S.plan.profile;calcBudget()}
+ if(S.tab==='boost'){M.innerHTML=renderBoost();calcBoost();calcBoostPaste()}
+ if(S.tab==='data')M.innerHTML=renderData();
+ if(S.tab==='account')M.innerHTML=renderAccount();
+ if(S.tab==='log')M.innerHTML=renderLog();
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-league],[data-open],[data-rm],[data-load],#lg_settle,[data-log],[data-bdel],#lg_save,#lg_cancel,#bo_add,#ac_new,#ac_out,[data-view],[data-msort],[data-vsort],[data-filt],[data-dsort],[data-mkload],[data-gok],[data-preview],[data-plai],[data-mkai],[data-aiapply],[data-aiclear],[data-mkaiload],[data-mkaiclear],[data-notedel],[data-bulkai],#bulk_apply,[data-ask],[data-chatclose],[data-sug],#ch_send,#ch_send2,#bp_log,#bp_plan,[data-bpalt],[data-bprm],[data-bpai],#b_unlock,[data-blog],[data-budai]');if(!t)return;
+ if(t.id==='b_unlock'){S.plan.lock={};ls.set('vb_plan',S.plan);calcBudget();return}
+ if(t.dataset.budai){if(S.budgetAIText)openAI(S.budgetAIText(),t.dataset.budai);return}
+ if(t.dataset.blog!=null){const b=(S.plan.boosts||[])[+t.dataset.blog];if(!b)return;if(!S.user)S.authMsg='Log in om bets in je logboek te zetten.';
+  S.draft={match:b.match.slice(0,300),label:(b.label+' (boost)').slice(0,500),book:b.book||'',price:b.price,p:b.p>0&&b.p<1?b.p:null,stake:+t.dataset.stake||''};S.tab='log';render();scrollTo(0,0);return}
+ if(t.dataset.bpai){if(S.bpAI)openAI(S.bpAI(),t.dataset.bpai);return}
+ if(t.dataset.bpalt){S.bpAlt=+t.dataset.bpalt;calcBoostPaste();return}
+ if(t.dataset.bprm){S.plan.boosts.splice(+t.dataset.bprm,1);ls.set('vb_plan',S.plan);calcBudget();return}
+ if(t.id==='bp_plan'){const b=S.bpLast;if(!b)return;const P=S.plan;P.boosts=P.boosts||[];
+  const ct=b.legs.map(l=>l.ev.commence_time).sort()[0]||new Date(Date.now()+864e5).toISOString();
+  P.boosts.push({id:'boost-'+Date.now(),match:[...new Set(b.legs.map(l=>l.ev.home_team+' – '+l.ev.away_team))].join(' + ')||'Boost',label:b.legs.map(l=>l.label).join(' + ')||S.bp.replace(/\s+/g,' ').slice(0,80),price:b.bo,p:b.p,ev:b.bo*b.p-1,book:b.book||'',ct,max:null});
+  ls.set('vb_plan',P);S.bpMsg='Toegevoegd aan je budgetplan.';calcBoostPaste();return}
+ if(t.id==='bp_log'){const b=S.bpLast;if(!b)return;if(!S.user)S.authMsg='Log in om bets in je logboek te zetten.';
+  S.draft={match:([...new Set(b.legs.map(l=>l.ev.home_team+' – '+l.ev.away_team))].join(' + ')||'Boost').slice(0,300),label:((b.legs.map(l=>l.label).join(' + ')||S.bp.replace(/\s+/g,' ').slice(0,80))+' (boost)').slice(0,500),book:b.book||'',price:b.bo,p:b.p>0&&b.p<1?b.p:null,stake:''};
+  S.tab='log';render();scrollTo(0,0);return}
+ if(t.dataset.bulkai!=null){const p=(S.bulkParts||[])[+t.dataset.bulkai];if(p&&p.length){openAI(bulkPrompt(p),t.dataset.to);S.bulkOpen=true;S.bulkMsg='Geopend in '+(t.dataset.to==='chatgpt'?'ChatGPT':'Claude')+' (ook op je klembord). Plak het antwoord hieronder.';render()}return}
+ if(t.id==='bulk_apply'){const txt=($('#bulk_txt')||{}).value||'';t.disabled=true;t.textContent='Bezig…';applyBulk(txt).then(msg=>{S.bulkOpen=true;S.bulkMsg=msg;render()});return}
+ if(t.dataset.mkaiload){const m=A.matches.find(x=>x.ev.id===t.dataset.mkaiload);if(m){openAI(aiMarketPrompt(m),t.dataset.to);S.aiMsg={where:m.ev.id,open:true,txt:'Vraag geopend in '+(t.dataset.to==='chatgpt'?'ChatGPT':'Claude')+' (ook op je klembord). Plak het antwoord hieronder.'};render()}return}
+ if(t.dataset.mkaiclear){delete S.aiMk[t.dataset.mkaiclear];ls.set('vb_aimk',S.aiMk);render();return}
+ if(t.dataset.aiapply&&S.user&&A.matches.some(x=>x.ev.id===t.dataset.aiapply)){const w=t.dataset.aiapply,txt=t.closest('.aib').querySelector('[data-aitxt]').value;t.disabled=true;t.textContent='Delen…';
+  shareAI(txt,w).then(res=>{const w2=res.eid||w;S.aiMsg={where:w2,open:true,txt:res.err||res.ok};if(w2!==w)S.open=w2;aiRefresh(w2)});return}
+ if(t.dataset.notedel){if(!confirm('Deze bijdrage voor iedereen verwijderen?'))return;sb.rpc('ai_note_delete',{note_id:t.dataset.notedel}).then(({error})=>{if(error)alert(rpcErr(error));return loadNotes()}).then(render);return}
+ if(t.dataset.aiapply){const box=t.closest('.aib');applyAI(box.querySelector('[data-aitxt]').value,t.dataset.aiapply);aiRefresh(t.dataset.aiapply);return}
+ if(t.dataset.aiclear!=null){for(const p of A.all)if(p.eid===t.dataset.aiclear)delete S.aiP[p.id];ls.set('vb_aip',S.aiP);S.aiMsg={where:t.dataset.aiclear,open:true,txt:'Weer de kansen van de site.'};aiRefresh(t.dataset.aiclear);return}
+ if(t.dataset.mkai!=null){const m=A.matches.find(x=>x.ev.id===t.dataset.eid);if(m)openAI(marketAIPrompt(m,t.dataset.mkai||null),t.dataset.to);return}
+ if(t.dataset.plai){const m=A.matches.find(x=>x.ev.id===t.dataset.plai);if(m)openAI(playerAIPrompt(m),t.dataset.to);return}
+ if(t.dataset.preview){const m=A.matches.find(x=>x.ev.id===t.dataset.preview);if(!m)return;const text=previewPrompt(m);
+  window.open((t.dataset.to==='chatgpt'?'https://chatgpt.com/?q=':'https://claude.ai/new?q=')+encodeURIComponent(text),'_blank','noopener');if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});return}
+ if(t.dataset.gok){S.showGok=!S.showGok;render();return}
+ if(t.dataset.ask){openChat(t.dataset.ask);return}
+ if(t.dataset.chatclose){S.chat.pid=null;renderChat();if(!t.dataset.tab)return}
+ if(t.dataset.sug){S.chat.draft=t.dataset.sug;S.chat.err='';renderChat();return}
+ if(t.id==='ch_send'||t.id==='ch_send2'){ask(S.chat.draft,t.dataset.to);return}
+ if(t.dataset.view){S.view=t.dataset.view;render();return}
+ if(t.dataset.msort){S.msort=t.dataset.msort;render();return}
+ if(t.dataset.vsort){S.vsort=t.dataset.vsort;render();return}
+ if(t.dataset.filt){S.filt=t.dataset.filt;render();return}
+ if(t.dataset.dsort){S.dsort=t.dataset.dsort;render();return}
+ if(t.dataset.mkload){const id=t.dataset.mkload;S.mkBusy=true;S.mkMsg='';render();
+  sb.rpc('load_markets',{event_id:id,groups:[...S.mkSel]}).then(async({data,error})=>{if(error)throw error;await loadOdds();
+   S.mkMsg=data.markets+' markten geladen · '+data.cost+' credits · '+data.remaining+' over'})
+   .catch(x=>{S.mkMsg='Laden mislukt: '+rpcErr(x)}).finally(()=>{S.mkBusy=false;render()});return}
+ if(t.dataset.load){const k=t.dataset.load,n=LNAME[k];S.loading=k;S.loadMsg='';render();
+  sb.rpc('load_league',{league:k}).then(async({data,error})=>{if(error)throw error;await loadOdds();
+   S.loadMsg=n+': '+(data.matches?data.matches+' wedstrijden geladen':'geen wedstrijden meer vandaag (0 credits)')+(data.remaining!=null?' · '+data.remaining+' credits over':'')})
+   .catch(x=>{S.loadMsg=n+': laden mislukt ('+rpcErr(x)+')'}).finally(()=>{S.loading=null;render()});return}
+ if(t.id==='lg_settle'){t.disabled=true;t.textContent='Bezig…';
+  sb.rpc('settle_bets').then(async({data,error})=>{if(error)throw error;await loadBets();
+   S.settleMsg=data.settled+' bet(s) afgerekend · '+data.credits+' credits'+(data.errors&&data.errors.length?' · mislukt: '+data.errors.join('; '):'')})
+   .catch(x=>{S.settleMsg='Mislukt: '+rpcErr(x)}).finally(render);return}
+ if(t.id==='ac_new'){auth('up');return}
+ if(t.id==='ac_out'){sb.auth.signOut().then(()=>{S.authMsg='Je bent uitgelogd.';render()});return}
+ if(t.dataset.log){const p=A.byId[t.dataset.log];if(!p)return;if(!S.user)S.authMsg='Log in om bets in je logboek te zetten.';
+  const my=S.my[p.id]>1?S.my[p.id]:null;S.draft={match:p.match,label:p.label,book:my?'':(A.titles[p.book]||p.book||''),price:my||p.price||'',p:p.p,stake:t.dataset.stake?+t.dataset.stake:'',eid:p.eid,sk:p.sk,ct:p.ct,mkey:p.mkey,oname:p.oname,point:p.point};
+  S.tab='log';render();scrollTo(0,0);return}
+ if(t.dataset.bdel){if(confirm('Deze bet uit je logboek verwijderen?'))betsApi({op:'delete',id:t.dataset.bdel}).then(render).catch(x=>alert('Verwijderen mislukt: '+x.message));return}
+ if(t.id==='lg_save'){saveDraft();return}
+ if(t.id==='lg_cancel'){S.draft=null;render();return}
+ if(t.dataset.tab){S.tab=t.dataset.tab;render();return}
+ if(t.dataset.league){S.league=t.dataset.league;render();return}
+ if(t.dataset.open){S.open=S.open===t.dataset.open?null:t.dataset.open;render();return}
+ if(t.dataset.rm!=null){S.boost.splice(+t.dataset.rm,1);calcBoost();return}
+ if(t.id==='bo_add'){const v=$('#bo_sel').value;if(v&&!S.boost.includes(v))S.boost.push(v);calcBoost();return}
+});
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id.startsWith('b_')){const P=S.plan;P.budget=+$('#b_budget').value;P.target=+$('#b_target').value;P.profile=$('#b_profile').value;P.combi=+$('#b_combi').value;P.wish=$('#b_wish').value;$('#b_cv').textContent=P.combi+'%';ls.set('vb_plan',P);calcBudget();return}
+ if(id==='bo_odds'||id.startsWith('mn_')){calcBoost();return}
+ if(e.target.dataset.my){const pid=e.target.dataset.my,v=num(e.target.value),p=A.byId[pid];if(v>1)S.my[pid]=v;else delete S.my[pid];
+  const out=document.querySelector('[data-myev="'+CSS.escape(pid)+'"]');if(out&&p)out.innerHTML=myEvHtml(v>1?v*p.p-1:null);return}
+ if(id==='d_max'){S.maxOdds=+e.target.value;ls.set('vb_maxodds',S.maxOdds);$('#d_mo').textContent=odd(S.maxOdds);A=analyze();header();return}
+ if(id==='bp_txt'){S.bp=e.target.value;S.bpAlt=null;S.bpMsg='';calcBoostPaste();return}
+ if(id==='bp_odds'){S.bpOdds=e.target.value;calcBoostPaste();return}
+ if(id==='ch_in'){S.chat.draft=e.target.value;return}
+ if(id==='d_min'){S.minEv=+e.target.value;ls.set('vb_minev',S.minEv);$('#d_ev').textContent=S.minEv+'%';A=analyze();header();return}
+});
+document.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.bulk)S.bulkOpen=e.target.open},true);
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset&&t.dataset.stk){const P=S.plan;P.lock=P.lock||{};const v=num(t.value);if(t.value.trim()===''||!(v>=0))delete P.lock[t.dataset.stk];else P.lock[t.dataset.stk]=Math.round(v*100)/100;ls.set('vb_plan',P);calcBudget();return}
+ if(t.id==='bp_book'){S.bpBook=t.value;calcBoostPaste();return}
+ if(t.dataset&&t.dataset.mk){t.checked?S.mkSel.add(t.dataset.mk):S.mkSel.delete(t.dataset.mk);render();return}
+ if(t.dataset&&t.dataset.bstat){betsApi({op:'update',id:t.dataset.bstat,patch:{status:t.value}}).then(render).catch(x=>alert('Opslaan mislukt: '+x.message));return}
+ if(t.id==='d_today'){S.today=t.checked;ls.set('vb_today',S.today);render();return}
+ if(t.dataset&&t.dataset.book){S.books=[...document.querySelectorAll('[data-book]')].filter(c=>c.checked).map(c=>c.dataset.book);ls.set('vb_books',S.books);A=analyze();header();return}
+});
+document.addEventListener('submit',e=>{if(e.target.id==='ac_form'){e.preventDefault();auth('in')}});
+render();
+if(sb){
+ sb.auth.onAuthStateChange((ev,session)=>{const u=session?session.user:null;if((u&&u.id)!==(S.user&&S.user.id))setTimeout(()=>onUser(u),0)});
+ loadOdds().then(render);
+}else{S.ready=true;S.err='De site is nog niet gekoppeld aan de database (config.js ontbreekt).';render()}
+}
+</script>
+</body>
+</html>
